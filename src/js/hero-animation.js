@@ -7,7 +7,7 @@ const desktop = {
 };
 const mobile = {
   width: 375, angle: 20, depth: 260, exit: 340, originY: 68,
-  positions: [[5, 123], [282, 94], [260, 101]],
+  positions: [[56, 114], [176, 90], [162, 90]],
 };
 
 const clamp = gsap.utils.clamp(0, 1);
@@ -179,7 +179,15 @@ export function initHeroAnimation(lenis) {
     controls.abort();
     observer.disconnect();
     gsap.ticker.remove(render);
-    cards.forEach((card) => setVideoPlayback(card, false));
+    cards.forEach((card) => {
+      setVideoPlayback(card, false);
+      card.element.hidden = false;
+      card.element.classList.remove('is-front', 'is-next');
+      card.element.removeAttribute('tabindex');
+      card.element.style.removeProperty('transform');
+      card.element.style.removeProperty('opacity');
+      card.element.style.removeProperty('z-index');
+    });
     background.style.removeProperty('transform');
     hero.style.removeProperty('--hero-steps');
     hero.classList.remove('has-hero-motion');
