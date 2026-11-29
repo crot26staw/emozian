@@ -1,6 +1,7 @@
 import { initLenis } from './lenis.js';
 import { initAnimations } from './animations.js';
 import { initPhoneMasks } from './phone-mask.js';
+import { initLeadDialog } from './lead-dialog.js';
 
 function initNavigation() {
   const menu = document.querySelector('.header__menus');
@@ -41,6 +42,8 @@ function initStudioVideo() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const lenis = initLenis();
+  initLeadDialog(lenis);
   initPhoneMasks();
   initNavigation();
   initStudioVideo();
@@ -51,6 +54,5 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('reset', () => form.classList.remove('was-validated'));
   });
 
-  const lenis = initLenis();
   initAnimations(lenis);
 });

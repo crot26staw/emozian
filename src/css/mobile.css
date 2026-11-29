@@ -140,7 +140,6 @@
   }
 
   .hero__card { aspect-ratio: 320 / 202; }
-  .hero__card img { height: 100%; }
 
   .hero__next {
     bottom: calc(23 * var(--hero-unit));
@@ -445,7 +444,6 @@
 
   .service-card__text { width: auto; letter-spacing: -0.128px; }
 
-  .studio-video .container { padding: 0; }
   .studio-video__frame { height: auto; aspect-ratio: 375 / 319; border: 0; }
 
   .reviews__head {
@@ -541,6 +539,8 @@
   .checkbox input { width: 20px; height: 20px; margin: 0; }
   .form__submit { flex-direction: column; gap: 20px; }
   .form__note { width: auto; margin: 0; line-height: 17px; }
+
+  .lead-dialog__form .form__row { grid-template-columns: minmax(0, 1fr); }
 
   .mentors__title { text-align: left; }
 

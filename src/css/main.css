@@ -391,15 +391,42 @@ h3 {
   top: 50%;
   left: 50%;
   width: var(--hero-card-width);
+  aspect-ratio: 1584 / 923;
+  padding: calc(var(--hero-card-width) * 0.026);
+  border-radius: calc(var(--hero-card-width) * 0.06);
+  background: #202434;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 38%), 0 14px 24px rgb(2 8 30 / 40%);
+  color: var(--c-white);
+  transition: translate 0.35s ease-out;
   pointer-events: none;
 }
 
-.hero__card img {
+.hero__card video {
   width: 100%;
-  height: auto;
-  user-select: none;
-  filter: drop-shadow(0 14px 20px rgb(2 8 30 / 40%));
-  transition: transform 0.35s ease-out;
+  height: 100%;
+  object-fit: cover;
+  border-radius: calc(var(--hero-card-width) * 0.04);
+}
+
+.hero__card-caption {
+  position: absolute;
+  inset: calc(var(--hero-card-width) * 0.026);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: calc(var(--hero-card-width) * 0.029) calc(var(--hero-card-width) * 0.036);
+  border-radius: calc(var(--hero-card-width) * 0.04);
+  background: linear-gradient(transparent 48%, rgb(6 11 35 / 76%));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
+  font-size: calc(var(--hero-card-width) * 0.033);
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+  text-align: right;
+}
+
+.hero__card-caption strong {
+  font-size: calc(var(--hero-card-width) * 0.05);
+  text-transform: uppercase;
 }
 
 .hero__card.is-next,
@@ -409,24 +436,9 @@ a.hero__card.is-front {
 }
 
 @media (hover: hover) {
-  .hero__card.is-front:hover img {
-    transform: translateY(calc(-6 * var(--hero-unit)));
+  .hero__card.is-front:hover {
+    translate: 0 calc(-6 * var(--hero-unit));
   }
-}
-
-.hero__card--video {
-  aspect-ratio: 1584 / 923;
-  padding: calc(var(--hero-card-width) * 0.026);
-  border-radius: calc(var(--hero-card-width) * 0.047);
-  background: linear-gradient(160deg, #2b2f44, #1a1d2b 60%, #202434);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%), 0 14px 24px rgb(2 8 30 / 40%);
-}
-
-.hero__card video {
-  width: 100%;
-  height: 100%;
-  border-radius: calc(var(--hero-card-width) * 0.03);
-  object-fit: cover;
 }
 
 .hero__next {
@@ -1830,6 +1842,76 @@ select.field__control {
   letter-spacing: -0.004em;
   color: var(--c-muted);
 }
+
+.lead-dialog {
+  width: min(560Px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-card);
+  background: var(--c-blue-700);
+  color: var(--c-white);
+}
+
+.lead-dialog::backdrop { background: rgb(6 11 35 / 78%); }
+
+.lead-dialog__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: clamp(20Px, 4vw, 32Px);
+}
+
+.lead-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lead-dialog__header h2 {
+  align-self: center;
+  overflow-wrap: anywhere;
+  font-size: clamp(22Px, 3vw, 30Px);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.lead-dialog__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44Px;
+  height: 44Px;
+  border: 1px solid var(--c-line);
+  border-radius: 50%;
+  color: inherit;
+}
+
+.lead-dialog__close:hover { border-color: var(--c-gold); }
+.lead-dialog :focus-visible { outline: 2px solid var(--c-gold); outline-offset: 2px; }
+
+.lead-dialog__form:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.lead-dialog__form .form__row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+}
+
+.lead-dialog__form .cta__form { display: contents; }
+.lead-dialog__form .field { width: 100%; min-width: 0; }
+.lead-dialog__form .field__control { min-height: 44Px; font-size: 16Px; }
+.lead-dialog__form select { appearance: auto; }
+.lead-dialog__form .form__submit { flex-direction: column; gap: 10px; margin: 0; }
+.lead-dialog__form .btn { width: 100%; min-height: 44Px; }
+.lead-dialog__form .form__note { width: 100%; margin: 0; text-align: center; }
 
 /* =========================================================
    15. Наставники
