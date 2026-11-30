@@ -1,0 +1,77 @@
+name: emyuzian
+
+x-wp-environment: &wp-environment
+  WORDPRESS_DB_HOST: db:3306
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Run docker/setup.sh first}
+  WP_ENVIRONMENT_TYPE: local
+  # Keep local SMTP settings in Docker so the database can be moved to hosting.
+  WORDPRESS_CONFIG_EXTRA: |
+    define( 'WPMS_ON', true );
+    define( 'WPMS_MAILER', 'smtp' );
+    define( 'WPMS_SMTP_HOST', 'mailpit' );
+    define( 'WPMS_SMTP_PORT', 1025 );
+    define( 'WPMS_SSL', 'none' );
+    define( 'WPMS_SMTP_AUTH', false );
+    define( 'WPMS_SMTP_AUTOTLS', false );
+    define( 'WPMS_MAIL_FROM', 'wordpress@emyuzian.test' );
+    define( 'WPMS_MAIL_FROM_FORCE', true );
+
+x-wp-volumes: &wp-volumes
+  - wordpress:/var/www/html
+  - ./wordpress/theme/emyuzian:/var/www/html/wp-content/themes/emyuzian:ro
+  - ./docker/uploads.ini:/usr/local/etc/php/conf.d/emyuzian-uploads.ini:ro
+
+services:
+  db:
+    image: mariadb:11.4@sha256:d1891ede5a559f1086f55053bb8cc1569b0298338c4d72d71725a7f74f6ba620
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Run docker/setup.sh first}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  wordpress:
+    image: wordpress:php8.3-apache@sha256:8801a1239d7ba9fb340a5fc5ba0bf7f8d3652adbd64893e3fba7992ba618108e
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *wp-environment
+    ports:
+      - "127.0.0.1:${WP_PORT:-8081}:80"
+    volumes: *wp-volumes
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /var/www/html/wp-config.php && php -r 'exit(@fsockopen(\"localhost\", 80) ? 0 : 1);'"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+  cli:
+    image: wordpress:cli-php8.3@sha256:6bcc7bb91f5157c4b915e74ee131873e99c1c1ff48f602e4a6f6cd17827305cb
+    profiles: ["tools"]
+    user: "33:33"
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    volumes: *wp-volumes
+    environment:
+      <<: *wp-environment
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+
+volumes:
+  db:
+  wordpress:

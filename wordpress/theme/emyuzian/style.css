@@ -1,0 +1,48 @@
+/*
+Theme Name: Эмюзиан
+Description: Сайт студии танцев и вокала в Красногорске.
+Version: 1.0.0
+Requires at least: 6.5
+Requires PHP: 8.1
+Text Domain: emyuzian
+*/
+
+.admin-bar .header {
+  top: var(--wp-admin--admin-bar--height, 32px);
+}
+
+.admin-bar .header__menus[popover] {
+  top: calc(var(--wp-admin--admin-bar--height, 32px) + var(--header-h));
+}
+
+@media (max-width: 600px) {
+  body.admin-bar #wpadminbar { position: fixed; }
+}
+
+.emy-lead-status:not(:empty) {
+  display: block;
+  margin-block: .6rem;
+  font-size: 1rem;
+}
+
+.emy-page {
+  max-width: 62rem;
+  min-height: 65vh;
+  padding-block: calc(var(--header-h) + 3rem) 4rem;
+}
+.emy-page article > * + * { margin-block-start: 1em; }
+.emy-page li { margin-inline-start: 1.5em; list-style: disc; }
+.emy-page a { text-decoration: underline; }
+
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+  .rent__inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 2rem;
+    height: auto;
+    padding-block: 4rem;
+  }
+  .rent__text, .rent__stack .hall-card { position: static; }
+  .rent__stack { display: grid; gap: 1.5rem; }
+}

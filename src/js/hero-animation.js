@@ -23,6 +23,7 @@ export function initHeroAnimation(lenis) {
   const nextButton = hero.querySelector('.hero__next');
   const progress = hero.querySelector('.hero__progress');
   const header = document.querySelector('.header');
+  if (stage.childElementCount < 2) return;
   const cards = Array.from(stage.children, (element, index) => {
     element.style.zIndex = stage.childElementCount - index;
     return { element, video: element.querySelector('video'), playing: false };
@@ -122,7 +123,7 @@ export function initHeroAnimation(lenis) {
     });
 
     const zoom = 1.02 + camera.step * 0.035 + Math.sin(time * 0.6) * 0.006;
-    background.style.transform = `translate3d(${-look.x * 10 * unit}px, ${-look.y * 6 * unit}px, 0) scale(${zoom})`;
+    if (background) background.style.transform = `translate3d(${-look.x * 10 * unit}px, ${-look.y * 6 * unit}px, 0) scale(${zoom})`;
     stage.style.perspectiveOrigin = `${50 + look.x * 1.6}% ${layout.originY + look.y * 1.6}%`;
     progress.style.strokeDashoffset = 1 - camera.step / lastStep;
   }
@@ -188,7 +189,7 @@ export function initHeroAnimation(lenis) {
       card.element.style.removeProperty('opacity');
       card.element.style.removeProperty('z-index');
     });
-    background.style.removeProperty('transform');
+    background?.style.removeProperty('transform');
     hero.style.removeProperty('--hero-steps');
     hero.classList.remove('has-hero-motion');
   };

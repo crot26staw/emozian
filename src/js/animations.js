@@ -13,6 +13,7 @@ gsap.registerPlugin(ScrollTrigger);
 function initTeensPhotos(row) {
   const cards = [...row.querySelectorAll('.dir-card')];
   const defaultCard = row.querySelector('.dir-card--default');
+  if (!defaultCard) return;
   const defaultPhoto = defaultCard.querySelector('.dir-card__photo');
   const defaultWindow = defaultPhoto.parentElement;
   const controls = new AbortController();

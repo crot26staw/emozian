@@ -25,8 +25,11 @@ export function initLenis() {
   document.querySelectorAll('[data-scroll-to]').forEach((link) => {
     link.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const target = link.origin === location.origin && link.pathname === location.pathname
+        ? document.getElementById(link.hash.slice(1)) : null;
+      if (!target) return;
       e.preventDefault();
-      lenis.scrollTo(link.getAttribute('href'), { immediate: reduced.matches });
+      lenis.scrollTo(target, { immediate: reduced.matches });
     });
   });
 
