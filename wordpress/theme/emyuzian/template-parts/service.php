@@ -7,7 +7,7 @@ $positions = array(
 );
 ?>
 <section class="service" id="service">
-	<div class="service__scene"><h2 class="service__title"><?php echo emy_lines( $b['title'] ); ?></h2><div class="service__blue" aria-hidden="true"></div></div>
+	<div class="service__scene"><h2 class="service__title"><?php echo emy_lines( $b['title'] ); ?></h2><div class="service__cover" aria-hidden="true"></div></div>
 	<div class="service__inner">
 		<?php foreach ( $b['cards'] as $i => $card ) : ?>
 			<?php list( $x, $y, $width ) = $positions[ $i ]; ?>

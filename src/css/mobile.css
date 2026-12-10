@@ -80,11 +80,14 @@
     text-align: left;
   }
 
+  main {
+    --tunnel-step-share: 0.68;
+  }
+
   .hero {
     --hero-unit: min(100vw / 375, 100svh / 695);
-    --hero-step: 46svh;
-    --hero-card-width: calc(204 * var(--hero-unit));
-    --hero-perspective: calc(700 * var(--hero-unit));
+    --hero-card-width: calc(266 * var(--hero-unit));
+    --hero-perspective: calc(510 * var(--hero-unit));
   }
 
   .hero__frame {
@@ -123,23 +126,18 @@
 
   .hero__still { display: none; }
 
-  .hero__card { aspect-ratio: 2 / 3; }
-
   .hero__card-caption {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-end;
-    gap: 0.25em;
-    padding: 0.85em;
-    font-size: max(11px, 12 * var(--hero-unit));
-    text-align: left;
+    gap: 0.5em;
+    padding: 0.65em;
+    font-size: max(10px, 10.5 * var(--hero-unit));
   }
 
-  .hero__card-caption strong { font-size: min(1.5em, var(--hero-card-width) * 0.105); }
+  .hero__card-caption strong { font-size: 1.36em; }
 
   /* Без анимации те же карточки можно листать по горизонтали. */
   .hero:not(.has-hero-motion) .hero__stage {
     display: flex;
+    justify-content: start;
     inset: auto 0 calc(75 * var(--hero-unit));
     gap: var(--gutter);
     padding: 8px var(--gutter);
@@ -154,19 +152,9 @@
     position: relative;
     inset: auto;
     flex: none;
+    width: var(--hero-card-width);
     pointer-events: auto;
     scroll-snap-align: start;
-  }
-
-  .hero__next {
-    bottom: calc(6 * var(--hero-unit));
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .hero__next::after {
-    animation: hero-hint 2.4s ease-in-out infinite;
-    animation-play-state: var(--hero-hint-playback, paused);
   }
 
   .teens, .program, .audience, .studio-video, .reviews, .signup, .mentors, .rent {
@@ -412,7 +400,7 @@
 
   .service { padding-bottom: 40px; }
 
-  .service__scene, .service__blue {
+  .service__scene, .service__cover {
     position: relative;
     padding: min(30svh, 179px) var(--gutter) var(--mobile-gap);
   }
@@ -423,14 +411,12 @@
     margin-inline: auto;
   }
 
-  .has-mobile-wipe .service__scene { background: var(--c-cream); color: var(--c-navy); }
-
-  .has-mobile-wipe .service__blue {
+  .has-mobile-wipe .service__cover {
     display: block;
     position: absolute;
     inset: 0;
-    background: var(--c-navy);
-    color: var(--c-white);
+    background: var(--c-cream);
+    color: var(--c-navy);
     pointer-events: none;
   }
 
@@ -654,16 +640,15 @@
 @media (width < 900px) and (orientation: landscape) and (max-height: 520px) {
   .hero {
     --hero-unit: min(48vw / 375, (100svh - var(--header-h)) / 340);
-    --hero-card-width: calc(150 * var(--hero-unit));
+    --hero-card-width: calc(216 * var(--hero-unit));
   }
   .hero__frame { top: calc(50% + var(--header-h) / 2); left: 73%; height: calc(320 * var(--hero-unit)); }
   .hero__content { inset: 50% 105% auto auto; width: min(44vw, 340px); padding: 0; transform: translateY(-50%); }
   .hero__eyebrow { font-size: 14px; }
   .hero__title { max-width: none; margin-top: 10px; font-size: 22px; }
   .hero__text { margin-top: 10px; font-size: 14px; }
-  .hero__stage { transform: translateY(calc(-142 * var(--hero-unit))); }
-  .hero:not(.has-hero-motion) .hero__stage { bottom: calc(34 * var(--hero-unit)); }
-  .hero__next { bottom: 0; }
+  .has-hero-motion .hero__stage { inset-block: calc(-118 * var(--hero-unit)) calc(118 * var(--hero-unit)); }
+  .hero:not(.has-hero-motion) .hero__stage { bottom: calc(48 * var(--hero-unit)); }
 }
 
 @media (width < 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {

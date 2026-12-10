@@ -3,7 +3,10 @@ $block = $args['block'];
 $b = emy_block( $block );
 $adults = 'adults' === $block;
 ?>
-<section class="audience audience--<?php echo esc_attr( $block ); ?>" id="<?php echo esc_attr( $block ); ?>">
+<section<?php echo emy_attrs( array(
+	'class' => 'audience audience--' . $block . ( $adults ? ' tunnel-sheet' : '' ),
+	'id'    => $adults ? null : $block,
+) ); ?>>
 	<?php if ( $adults ) : ?><div class="audience__intro-track"><div class="audience__intro"><?php endif; ?>
 	<div class="section-label section-label--light"><span><?php echo esc_html( $b['label'] ); ?></span></div>
 	<div class="container">

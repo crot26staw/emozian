@@ -38,13 +38,13 @@ export function initMobileAnimations() {
   });
 
   const scene = document.querySelector('.service__scene');
-  const blue = scene.querySelector('.service__blue');
+  const cover = scene.querySelector('.service__cover');
   const heading = scene.querySelector('h2').cloneNode(true);
-  blue.append(heading);
+  cover.append(heading);
   scene.parentElement.classList.add('has-mobile-wipe');
 
-  gsap.fromTo(blue, { clipPath: 'polygon(0% 112%, 100% 100%, 100% 100%, 0% 100%)' }, {
-    clipPath: 'polygon(0% 0%, 100% -12%, 100% 100%, 0% 100%)',
+  gsap.fromTo(cover, { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 112%)' }, {
+    clipPath: 'polygon(0% 0%, 100% 0%, 100% -12%, 0% 0%)',
     ease: 'none',
     scrollTrigger: { trigger: scene, start: 'top 88%', end: 'bottom 63%', scrub: 0.2 },
   });

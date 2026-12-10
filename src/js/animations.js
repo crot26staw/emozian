@@ -3,8 +3,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initAdultsAnimation } from './adults-animation.js';
 import { initKidsPoints } from './audience-points.js';
 import { initCarousels } from './carousels.js';
+import { initChapterSmoke } from './chapter-smoke.js';
 import { initHeroAnimation } from './hero-animation.js';
 import { initMobileAnimations } from './mobile-animations.js';
+import { initPageTunnel } from './page-tunnel.js';
 import { toRem } from './layout-units.js';
 import { initServiceAnimation } from './service-animation.js';
 
@@ -178,6 +180,7 @@ export function initAnimations(lenis) {
 
   const media = gsap.matchMedia();
   media.add('(prefers-reduced-motion: no-preference)', () => initHeroAnimation(lenis));
+  media.add('(prefers-reduced-motion: no-preference)', initChapterSmoke);
   media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
     const removeOfferListeners = initProgramOffers();
     const resetAdults = initAdultsAnimation();
@@ -191,6 +194,7 @@ export function initAnimations(lenis) {
     };
   });
   media.add('(width < 900px) and (prefers-reduced-motion: no-preference)', initMobileAnimations);
+  media.add('(prefers-reduced-motion: no-preference)', initPageTunnel);
 
   const teensCards = document.querySelector('[data-teens-cards]');
   if (teensCards) {

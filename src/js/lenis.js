@@ -29,7 +29,13 @@ export function initLenis() {
         ? document.getElementById(link.hash.slice(1)) : null;
       if (!target) return;
       e.preventDefault();
-      lenis.scrollTo(target, { immediate: reduced.matches });
+      // Resolve the anchor in document coordinates if the section is still in the tunnel.
+      const projection = target.closest('.tunnel-sheet.is-entering');
+      projection?.classList.remove('is-entering');
+      // Focusing a link on touch devices can move the viewport before Lenis receives the scroll event.
+      const offset = window.scrollY - lenis.animatedScroll;
+      lenis.scrollTo(target, { offset, immediate: reduced.matches });
+      projection?.classList.add('is-entering');
     });
   });
 

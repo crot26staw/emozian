@@ -1,29 +1,46 @@
 import { gsap } from 'gsap';
+import { createHeroTunnel } from './hero-tunnel.js';
+import { initTunnelJourney } from './tunnel-journey.js';
+import { photoZoom, tunnelEndDepth, tunnelHorizon, tunnelHalfWidth } from './tunnel-arrival.js';
 
-// Три плана из макета: расстояние от оси коридора и смещение вниз от центра.
+// X/Y positions are measured in the frame's design units, before perspective projection.
 const desktop = {
-  width: 1440, angle: 26, depth: 540, exit: 620, originY: 50,
-  positions: [[176, 138], [258, 146], [240, 152]],
+  width: 1440, angle: 19, depth: 640, exit: 810, originY: 50,
+  positions: [[199, 144], [303, 85], [18, 30]], lift: 34,
 };
 const mobile = {
-  width: 375, angle: 20, depth: 260, exit: 340, originY: 68,
-  positions: [[56, 114], [176, 90], [162, 90]],
+  width: 375, angle: 16, depth: 315, exit: 395, originY: 51,
+  positions: [[35, 123], [133, 50], [23, 3]], lift: 66,
 };
 
 const clamp = gsap.utils.clamp(0, 1);
+
+function cardPosition(layout, distance, side) {
+  const segment = distance < 1 ? 0 : 1;
+  const mix = clamp(distance - segment);
+  const [x0, y0] = layout.positions[segment];
+  const [x1, y1] = layout.positions[segment + 1];
+  const passing = Math.max(0, -distance);
+  return {
+    x: side * (x0 + (x1 - x0) * mix + layout.width * 0.44 * passing ** 2),
+    y: y0 + (y1 - y0) * mix + layout.width * 0.12 * passing,
+    angle: -side * (layout.angle + 12 * passing),
+  };
+}
 
 export function initHeroAnimation(lenis) {
   const hero = document.querySelector('.hero');
   if (!hero) return;
 
   const scene = hero.querySelector('.hero__scene');
+  const journey = hero.closest('.tunnel-journey');
   const frame = hero.querySelector('.hero__frame');
   const stage = hero.querySelector('.hero__stage');
   const background = hero.querySelector('.hero__bg');
-  const nextButton = hero.querySelector('.hero__next');
-  const progress = hero.querySelector('.hero__progress');
   const header = document.querySelector('.header');
-  if (stage.childElementCount < 2) return;
+  if (!stage.childElementCount) return;
+  const canvas = scene.querySelector('.hero__tunnel');
+  const tunnel = createHeroTunnel(canvas, journey);
   const cards = Array.from(stage.children, (element, index) => {
     element.style.zIndex = stage.childElementCount - index;
     return { element, video: element.querySelector('video'), playing: false };
@@ -31,7 +48,8 @@ export function initHeroAnimation(lenis) {
   const lastStep = cards.length - 1;
   const controls = new AbortController();
   const options = { signal: controls.signal };
-  const camera = { step: 0 };
+  const camera = { step: 0, visible: true, beforeTeens: true, progress: 0, depth: tunnelEndDepth };
+  const view = { x: 0.5, y: tunnelHorizon, eyeX: 0, depth: tunnelEndDepth };
   let layout;
   let unit;
   let frontIndex = -1;
@@ -39,15 +57,29 @@ export function initHeroAnimation(lenis) {
   let running = false;
   let observer;
   let headerHeight;
+  let lastDeparture;
+  let sceneWidth, sceneHeight, frameCenterX, frameCenterY, frameHeight, stageTop, lift;
+  let corridorWidth;
   const pointer = { x: 0, y: 0 };
   const look = { x: 0, y: 0 };
 
-  hero.style.setProperty('--hero-steps', lastStep);
   hero.classList.add('has-hero-motion');
 
   function measure() {
     layout = window.matchMedia('(width < 900px)').matches ? mobile : desktop;
-    unit = frame.getBoundingClientRect().width / layout.width;
+    const bounds = frame.getBoundingClientRect();
+    const viewport = scene.getBoundingClientRect();
+    unit = bounds.width / layout.width;
+    sceneWidth = viewport.width;
+    corridorWidth = tunnelHalfWidth();
+    sceneHeight = viewport.height;
+    frameCenterX = bounds.left - viewport.left + bounds.width / 2;
+    frameCenterY = bounds.top - viewport.top + bounds.height / 2;
+    frameHeight = bounds.height;
+    stageTop = stage.offsetTop;
+    lastDeparture = undefined;
+    lift = window.matchMedia('(width < 900px) and (orientation: landscape) and (max-height: 520px)').matches ? 0 : layout.lift;
+    tunnel?.resize(sceneWidth, sceneHeight);
     const height = header.getBoundingClientRect().height;
     if (height !== headerHeight) {
       headerHeight = height;
@@ -60,17 +92,9 @@ export function initHeroAnimation(lenis) {
     }
   }
 
-  measure();
-  const flight = gsap.to(camera, {
-    step: lastStep,
-    ease: 'none',
-    scrollTrigger: {
-      trigger: hero,
-      start: 'top top',
-      end: () => `+=${hero.offsetHeight - scene.offsetHeight * 1.2}`,
-      scrub: 0.25,
-      onRefresh: measure,
-    },
+  const flight = initTunnelJourney(journey, lastStep, measure, (step, visible, beforeTeens, progress, depth) => {
+    Object.assign(camera, { step, visible, beforeTeens, progress, depth });
+    updatePlayback();
   });
 
   function setVideoPlayback(card, play) {
@@ -87,52 +111,73 @@ export function initHeroAnimation(lenis) {
     const follow = 1 - Math.exp(-Math.min(delta, 64) * 0.004);
     look.x += (pointer.x - look.x) * follow;
     look.y += (pointer.y - look.y) * follow;
-    const current = Math.round(camera.step);
+    const current = camera.step < lastStep + 0.95 ? Math.min(lastStep, Math.round(camera.step)) : -1;
+    const sway = Math.sin(Math.min(camera.step, lastStep + 1) * Math.PI);
+    const departure = clamp(camera.step / 0.85);
+    if (lastDeparture !== departure) {
+      frame.style.setProperty('--hero-departure', departure);
+      stage.style.translate = `0 ${-lift * departure * unit}px`;
+      lastDeparture = departure;
+    }
 
     if (current !== frontIndex) {
+      const moveFocus = stage.contains(document.activeElement);
       frontIndex = current;
       cards.forEach(({ element }, index) => {
         element.classList.toggle('is-front', index === current);
-        element.classList.toggle('is-next', index === current + 1);
+        element.classList.toggle('is-next', current >= 0 && index === current + 1);
         if (element.matches('a')) element.tabIndex = index === current ? 0 : -1;
       });
-      nextButton.setAttribute('aria-label', current === lastStep ? 'Перейти к разделу «Подросткам»' : 'Следующий экран');
+      if (moveFocus && current >= 0) cards[current].element.focus({ preventScroll: true });
     }
 
     cards.forEach((card, index) => {
       // 0 — экран у камеры, 1 — на противоположной стене, меньше 0 — проходит мимо.
       const distance = index - camera.step;
-      const opacity = clamp(distance < 0 ? 1 + distance / 0.65 : 1 - Math.max(0, distance - 1) / 0.9);
+      // На телефоне ближний экран остаётся плотным, пока не уйдёт за край.
+      const opacity = clamp(Math.min((distance + 0.95) * 5, 1 - Math.max(0, distance) * 0.14, 3 - distance));
       const hidden = opacity === 0;
       if (card.element.hidden !== hidden) card.element.hidden = hidden;
       setVideoPlayback(card, running && !hidden);
       if (!opacity) return;
 
-      const segment = distance < 1 ? 0 : 1;
-      const mix = clamp(distance - segment);
-      const [x0, y0] = layout.positions[segment];
-      const [x1, y1] = layout.positions[segment + 1];
       const side = index % 2 === 0 ? -1 : 1;
-      const x = side * (x0 + (x1 - x0) * mix);
-      const y = y0 + (y1 - y0) * mix + Math.sin(time * 1.1 + index * 1.7) * 4;
+      const { x, y, angle } = cardPosition(layout, distance, side);
       const z = -distance * (distance < 0 ? layout.exit : layout.depth);
-      const angle = -side * (layout.angle + Math.sin(time * 0.8 + index) * 0.9);
 
       card.element.style.transform = `translate(-50%, -50%) translate3d(${x * unit}px, ${y * unit}px, ${z * unit}px) rotateY(${angle}deg)`;
       card.element.style.opacity = opacity;
     });
 
-    const zoom = 1.02 + camera.step * 0.035 + Math.sin(time * 0.6) * 0.006;
-    if (background) background.style.transform = `translate3d(${-look.x * 10 * unit}px, ${-look.y * 6 * unit}px, 0) scale(${zoom})`;
-    stage.style.perspectiveOrigin = `${50 + look.x * 1.6}% ${layout.originY + look.y * 1.6}%`;
-    progress.style.strokeDashoffset = 1 - camera.step / lastStep;
+    const originX = look.x * 2.4 + sway * 2;
+    const originY = layout.originY + look.y * 1.6;
+    stage.style.perspectiveOrigin = `${50 + originX}% ${originY}%`;
+    const vx = (frameCenterX + unit * layout.width * originX / 100) / sceneWidth;
+    const vy = (frameCenterY + (originY / 100 - 0.5) * frameHeight - lift * unit * departure + stageTop) / sceneHeight;
+    const centered = clamp(camera.step - lastStep);
+    // Let the view settle into the native page only as it fills the viewport.
+    const steer = centered * (1 - camera.progress ** 2 * (3 - 2 * camera.progress));
+    view.x = vx + (0.5 - vx) * centered + look.x * 0.065 * steer;
+    view.y = vy + (tunnelHorizon - vy) * centered + look.y * 0.048 * steer;
+    view.eyeX = (0.21 * sway + look.x * 0.3) * (1 - centered) + look.x * 0.44 * steer;
+    view.depth = camera.depth;
+    tunnel?.draw(time, camera.step, view, corridorWidth, camera.progress > 0);
+    flight.project(view);
+    if (background && !canvas?.classList.contains('is-rendered')) {
+      if (camera.beforeTeens) {
+        background.style.transform = `scale(${1.02 + camera.step * 0.045})`;
+      } else {
+        const zoom = photoZoom * tunnelEndDepth / view.depth;
+        background.style.transform = `translate(${(view.x - 0.5) * 100}%, ${(view.y - 0.55) * 100}%) scale(${zoom})`;
+      }
+    }
   }
 
   function updatePlayback() {
-    const active = inView && !document.hidden;
+    const active = inView && camera.visible && !document.hidden;
     if (active === running) return;
     running = active;
-    nextButton.style.setProperty('--hero-hint-playback', active ? 'running' : 'paused');
+    tunnel?.setActive(active);
     if (active) gsap.ticker.add(render);
     else {
       gsap.ticker.remove(render);
@@ -141,11 +186,38 @@ export function initHeroAnimation(lenis) {
   }
 
   function goToStep(step) {
-    const { start, end } = flight.scrollTrigger;
-    lenis.scrollTo(start + (end - start) * step / lastStep);
+    lenis.scrollTo(flight.scrollForStep(step));
   }
 
+  // Keep vertical page scrolling native. A deliberate sideways swipe travels one bay.
+  let touchStart;
+  let swipeDirection = -1;
+  let ignoreClickUntil = 0;
+  journey.addEventListener('touchstart', event => {
+    touchStart = event.touches.length === 1 ? event.touches[0] : null;
+  }, { ...options, passive: true });
+  journey.addEventListener('touchmove', event => {
+    if (!running || camera.beforeTeens || !touchStart || event.touches.length !== 1) return;
+    pointer.x = Math.max(-0.5, Math.min(0.5, (event.touches[0].clientX - touchStart.clientX) / sceneWidth));
+  }, { ...options, passive: true });
+  journey.addEventListener('touchcancel', () => { touchStart = null; resetLook(); }, options);
+  journey.addEventListener('touchend', event => {
+    if (!camera.beforeTeens) resetLook();
+    if (!touchStart || frontIndex < 0) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - touchStart.clientX;
+    const dy = end.clientY - touchStart.clientY;
+    touchStart = null;
+    if (Math.abs(dx) < 38 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (frontIndex === 0) swipeDirection = Math.sign(dx);
+    const target = frontIndex + (Math.sign(dx) === swipeDirection ? 1 : -1);
+    if (target < 0 || target > lastStep) return;
+    ignoreClickUntil = performance.now() + 450;
+    goToStep(target);
+  }, { ...options, passive: true });
+
   stage.addEventListener('click', (event) => {
+    if (performance.now() < ignoreClickUntil) { event.preventDefault(); return; }
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const card = event.target.closest('.hero__card');
     if (card?.classList.contains('is-next')) {
@@ -157,29 +229,38 @@ export function initHeroAnimation(lenis) {
     }
   }, options);
 
-  nextButton.addEventListener('click', () => {
-    if (frontIndex < lastStep) goToStep(frontIndex + 1);
-    else lenis.scrollTo(hero.nextElementSibling);
+  stage.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const target = frontIndex + (event.key === 'ArrowRight' ? 1 : -1);
+    if (target < 0 || target > lastStep) return;
+    event.preventDefault();
+    goToStep(target);
   }, options);
 
-  scene.addEventListener('pointermove', (event) => {
+  journey.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse') return;
-    const bounds = scene.getBoundingClientRect();
-    pointer.x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    pointer.y = (event.clientY - bounds.top) / bounds.height - 0.5;
-  }, options);
-  scene.addEventListener('pointerleave', () => {
+    pointer.x = event.clientX / sceneWidth - 0.5;
+    pointer.y = event.clientY / sceneHeight - 0.5;
+  }, { ...options, passive: true });
+  function resetLook() {
     pointer.x = 0;
     pointer.y = 0;
+  }
+  journey.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') resetLook();
   }, options);
+  window.addEventListener('blur', resetLook, options);
 
   document.addEventListener('visibilitychange', updatePlayback, options);
   render(0, 0);
 
   return () => {
     controls.abort();
+    flight.destroy();
     observer.disconnect();
     gsap.ticker.remove(render);
+    tunnel?.destroy();
     cards.forEach((card) => {
       setVideoPlayback(card, false);
       card.element.hidden = false;
@@ -190,7 +271,9 @@ export function initHeroAnimation(lenis) {
       card.element.style.removeProperty('z-index');
     });
     background?.style.removeProperty('transform');
-    hero.style.removeProperty('--hero-steps');
+    frame.style.removeProperty('--hero-departure');
+    stage.style.removeProperty('perspective-origin');
+    stage.style.removeProperty('translate');
     hero.classList.remove('has-hero-motion');
   };
 }

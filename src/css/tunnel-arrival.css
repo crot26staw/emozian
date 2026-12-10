@@ -1,0 +1,29 @@
+.hero__scene.at-arrival { height: 100dvh; }
+
+.hero__scene.at-arrival,
+#adults:has(> .is-entering) { touch-action: pan-y pinch-zoom; }
+
+.in-motion .hero__bg {
+  object-position: 50% 55%;
+  transform-origin: 50% 55%;
+}
+
+#adults:has(> .is-entering) {
+  opacity: var(--entry-opacity);
+}
+
+#adults:has(> .is-entering)::before {
+  content: '';
+  position: absolute;
+  inset: var(--panel-top) var(--panel-right) auto var(--panel-left);
+  height: var(--panel-height);
+  background: var(--c-cream);
+  pointer-events: none;
+}
+
+#adults > .tunnel-sheet.is-entering {
+  transform-origin: 50% 0;
+  transform: translate(var(--entry-x), var(--entry-y)) scale(var(--entry-scale));
+  clip-path: inset(0 0 calc(100% - var(--entry-height)) 0);
+  pointer-events: none;
+}

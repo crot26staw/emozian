@@ -1,5 +1,5 @@
 <?php $b = emy_block( 'teens' ); ?>
-<section class="teens" id="teens">
+<section class="teens">
 	<div class="section-label"><span><?php echo esc_html( $b['label'] ); ?></span></div>
 	<div class="container">
 		<header class="section-head">

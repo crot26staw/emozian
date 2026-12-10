@@ -2,6 +2,7 @@
 <section class="hero" id="top" aria-labelledby="hero-title">
 	<div class="hero__scene">
 		<?php echo emy_image( $b['background'], array( 'class' => 'hero__bg', 'alt' => '', 'width' => 1920, 'height' => 1080, 'fetchpriority' => 'high', 'loading' => 'eager' ) ); ?>
+		<canvas class="hero__tunnel" aria-hidden="true"></canvas>
 		<div class="hero__shade" aria-hidden="true"></div>
 		<div class="hero__frame">
 			<div class="hero__still"><?php echo emy_image( $b['still'], array( 'width' => 1440, 'height' => 720 ) ); ?></div>
@@ -18,9 +19,6 @@
 					</a>
 				<?php endforeach; ?>
 			</div>
-			<button class="hero__next" type="button" aria-label="Следующий экран">
-				<svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17.5"/><circle class="hero__progress" cx="19" cy="19" r="17.5" pathLength="1"/></svg>
-			</button>
 		</div>
 	</div>
 </section>

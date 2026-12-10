@@ -41,10 +41,12 @@
     </header>
 
     <main>
+      <div class="tunnel-journey">
       <!-- ============ 01. ПЕРВЫЙ ЭКРАН ============ -->
       <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="hero__scene">
           <img class="hero__bg" src="/img/hero-bg.webp" alt="" width="1920" height="1080" fetchpriority="high" />
+          <canvas class="hero__tunnel" aria-hidden="true"></canvas>
           <div class="hero__shade" aria-hidden="true"></div>
           <div class="hero__frame">
             <div class="hero__still">
@@ -69,18 +71,15 @@
                 <span class="hero__card-caption"><strong>Взрослым</strong><span>вокал<br />инструменты<br />танцы</span></span>
               </a>
             </div>
-            <button class="hero__next" type="button" aria-label="Следующий экран">
-              <svg viewBox="0 0 38 38" aria-hidden="true">
-                <circle cx="19" cy="19" r="17.5" />
-                <circle class="hero__progress" cx="19" cy="19" r="17.5" pathLength="1" />
-              </svg>
-            </button>
           </div>
         </div>
       </section>
 
       <!-- ============ 02. ПОДРОСТКАМ ============ -->
-      <section class="teens" id="teens">
+      <div class="tunnel-chapter" id="teens">
+      <div class="tunnel-sheet">
+      <div class="chapter-smoke" aria-hidden="true"><canvas></canvas></div>
+      <section class="teens">
         <div class="section-label"><span>подросткам</span></div>
         <div class="container">
           <header class="section-head">
@@ -275,8 +274,12 @@
         </div>
       </section>
 
+      </div>
+      </div>
+
       <!-- ============ 06. ВЗРОСЛЫМ ============ -->
-      <section class="audience audience--adults" id="adults">
+      <div class="tunnel-chapter" id="adults">
+      <section class="audience audience--adults tunnel-sheet">
         <div class="audience__intro-track">
           <div class="audience__intro">
             <div class="section-label section-label--light"><span>взрослым</span></div>
@@ -351,6 +354,9 @@
         </div>
       </section>
 
+      </div>
+      </div>
+
       <!-- ============ 08. ДЕТЯМ ============ -->
       <section class="audience audience--kids" id="kids">
         <div class="section-label section-label--light"><span>детям</span></div>
@@ -422,11 +428,15 @@
         </div>
       </section>
 
+      <div class="page-tunnel">
+      <div class="page-tunnel__backdrop" aria-hidden="true">
+        <div class="page-tunnel__scene"><canvas></canvas></div>
+      </div>
       <!-- ============ 09. СЕРВИС ============ -->
       <section class="service" id="service">
         <div class="service__scene">
           <h2 class="service__title">Сервис, <br />который замечаешь <br />с&nbsp;первого визита</h2>
-          <div class="service__blue" aria-hidden="true"></div>
+          <div class="service__cover" aria-hidden="true"></div>
         </div>
 
         <div class="service__inner">
@@ -701,6 +711,7 @@
           <img class="footer__logo" src="/img/icons/logo-outline.svg" alt="" width="924" height="113" />
         </footer>
       </section>
+      </div>
     </main>
 
     <dialog class="lead-dialog" id="lead-dialog" aria-labelledby="lead-dialog-title" data-lenis-prevent>

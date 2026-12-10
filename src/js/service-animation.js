@@ -6,9 +6,9 @@ export function initServiceAnimation() {
   if (!section) return;
 
   const scene = section.querySelector('.service__scene');
-  const blue = scene.querySelector('.service__blue');
+  const cover = scene.querySelector('.service__cover');
   const heading = scene.querySelector('.service__title');
-  const blueHeading = heading.cloneNode(true);
+  const coverHeading = heading.cloneNode(true);
   const cards = section.querySelectorAll('.service-card');
   const backgroundDuration = 1.1125;
   const cardDelay = 0.09;
@@ -16,10 +16,10 @@ export function initServiceAnimation() {
   const cardMotionEnd = cardDelay + cardDuration;
   const scrollScale = Math.max(backgroundDuration, cardMotionEnd) / cardMotionEnd;
 
-  blue.append(blueHeading);
+  cover.append(coverHeading);
   section.classList.add('has-service-motion');
 
-  gsap.fromTo([heading, blueHeading], { y: () => toCssPixels(110) - heading.offsetTop }, {
+  gsap.fromTo([heading, coverHeading], { y: () => toCssPixels(110) - heading.offsetTop }, {
     y: 0,
     ease: 'sine.inOut',
     scrollTrigger: {
@@ -40,10 +40,10 @@ export function initServiceAnimation() {
       invalidateOnRefresh: true,
     },
   })
-    .fromTo(blue, {
-      clipPath: 'polygon(0% 108%, 100% 100%, 100% 100%, 0% 100%)',
+    .fromTo(cover, {
+      clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 108%)',
     }, {
-      clipPath: 'polygon(0% 0%, 100% -8%, 100% 100%, 0% 100%)',
+      clipPath: 'polygon(0% 0%, 100% 0%, 100% -8%, 0% 0%)',
       duration: backgroundDuration,
       ease: 'power1.inOut',
     }, 0)
@@ -55,7 +55,7 @@ export function initServiceAnimation() {
     }, cardDelay);
 
   return () => {
-    blueHeading.remove();
+    coverHeading.remove();
     section.classList.remove('has-service-motion');
   };
 }

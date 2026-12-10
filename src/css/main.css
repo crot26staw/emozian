@@ -1,6 +1,7 @@
 @import './reset.css';
 @import './lenis.css';
 @import './fonts.css';
+@import './tunnel-arrival.css';
 
 /* =========================================================
    Токены (из Figma «Дизайн V2»)
@@ -23,9 +24,6 @@
   --c-muted-2: #7a95d3;
   --c-nav: #dadbde;
   --c-line: rgba(255, 255, 255, 0.2);
-
-  --g-navy-blue: linear-gradient(180deg, #071b3b 39%, #04236c 100%);
-  --g-blue-navy: linear-gradient(180deg, #04236c 0%, #071b3b 100%);
 
   /* шрифты */
   --f-display: 'Bounded', 'Arial', sans-serif;
@@ -67,6 +65,7 @@ body {
 }
 
 main {
+  --tunnel-step-share: 0.65;
   overflow: clip;
 }
 
@@ -270,18 +269,78 @@ h3 {
 /* =========================================================
    01. Первый экран
    ========================================================= */
+.tunnel-journey {
+  --hero-step: calc(100svh * var(--tunnel-step-share));
+}
+
+.tunnel-journey.in-motion {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The sticky scene spans both chapters. Only its foreground scrolls past the camera. */
+.tunnel-journey.in-motion::before {
+  content: '';
+  display: block;
+  height: calc(100svh + var(--flight-steps) * var(--hero-step));
+}
+
+.in-motion > .hero {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.in-motion > .tunnel-chapter {
+  position: relative;
+  z-index: 1;
+}
+
+.in-motion > .tunnel-chapter + .tunnel-chapter {
+  margin-top: 100svh;
+}
+
+#teens > .tunnel-sheet,
+.page-tunnel {
+  position: relative;
+  isolation: isolate;
+  background: var(--c-navy);
+}
+
+.chapter-smoke {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 100% / 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.chapter-smoke::before,
+.chapter-smoke canvas {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100lvh;
+}
+
+.chapter-smoke::before {
+  content: '';
+  background: url('../img/stage-smoke.webp') 32% 50% / cover no-repeat;
+}
+
+.chapter-smoke canvas { visibility: hidden; }
+#teens :is(.teens, .program) { background-color: transparent; }
+#teens .program__glow { opacity: 0.48; }
+
 .hero {
   --hero-unit: min(100vw / 1440, 100svh / 720);
-  --hero-step: 65svh;
-  --hero-card-width: calc(500 * var(--hero-unit));
+  --hero-card-width: calc(506 * var(--hero-unit));
   --hero-perspective: calc(1000 * var(--hero-unit));
   width: min(100%, 100vw);
   position: relative;
-}
-
-.hero.has-hero-motion {
-  /* После последней карточки коридор ещё на короткое время остаётся на месте. */
-  height: calc(120svh + var(--hero-steps) * var(--hero-step));
 }
 
 .hero__scene {
@@ -289,7 +348,7 @@ h3 {
   top: 0;
   height: 100svh;
   overflow: hidden;
-  background: #153070;
+  background: var(--c-navy-900);
 }
 
 .hero__bg {
@@ -299,18 +358,29 @@ h3 {
   height: 100%;
   object-fit: cover;
   object-position: 50% 52%;
+  opacity: 0.86;
   transform-origin: 50% 54%;
 }
 
+.hero__tunnel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hero__tunnel.is-rendered,
+.chapter-smoke canvas.is-rendered { visibility: visible; }
+
 .hero__shade {
   position: absolute;
-  top: -24%;
-  left: -2.5%;
-  width: 105%;
-  height: 74%;
-  border-radius: 50%;
-  background: linear-gradient(180deg, rgba(1, 33, 90, 0.6) 59%, rgba(0, 40, 113, 0) 100%);
-  filter: blur(52px);
+  inset: 0;
+  background: linear-gradient(to bottom, var(--c-navy-900) var(--header-h), transparent calc(var(--header-h) + 15%)),
+              radial-gradient(ellipse 37% 30% at 50% 28%, rgb(6 11 35 / 78%), transparent),
+              linear-gradient(0deg, rgb(6 11 35 / 42%), transparent 24%);
+  pointer-events: none;
 }
 
 .hero__frame {
@@ -339,6 +409,12 @@ h3 {
   z-index: 2;
   text-align: center;
   pointer-events: none;
+  text-shadow: 0 2px 9px rgb(1 9 23 / 70%);
+}
+
+.has-hero-motion .hero__content {
+  opacity: calc(1 - var(--hero-departure, 0));
+  translate: 0 calc(-35 * var(--hero-unit) * var(--hero-departure, 0));
 }
 
 .hero__eyebrow {
@@ -369,13 +445,11 @@ h3 {
 }
 
 .hero__stage,
-.hero__next,
 .has-hero-motion .hero__still {
   display: none;
 }
 
-.has-hero-motion .hero__stage,
-.has-hero-motion .hero__next {
+.has-hero-motion .hero__stage {
   display: block;
 }
 
@@ -391,32 +465,46 @@ h3 {
   top: 50%;
   left: 50%;
   width: var(--hero-card-width);
-  aspect-ratio: 1584 / 923;
-  padding: calc(var(--hero-card-width) * 0.026);
-  border-radius: calc(var(--hero-card-width) * 0.06);
-  background: #202434;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 38%), 0 14px 24px rgb(2 8 30 / 40%);
+  aspect-ratio: 16 / 9;
+  padding: calc(var(--hero-card-width) * 0.015);
+  border-radius: calc(var(--hero-card-width) * 0.055);
+  background: linear-gradient(147deg, #a5b7c5, #394a59 13%, #111a23 46%, #73889a 77%, #162837);
+  box-shadow: inset 0 0 0 1px rgb(212 232 245 / 40%), 2px 3px 0 #182735, 4px 5px 0 #0b1521, 0 12px 26px rgb(2 8 20 / 40%);
   color: var(--c-white);
   transition: translate 0.35s ease-out;
   pointer-events: none;
 }
 
 .hero__card video {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   border-radius: calc(var(--hero-card-width) * 0.04);
 }
 
+.hero__card::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 2.1%;
+  top: 43%;
+  width: 1.1%;
+  height: 14%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 28%, #4f6785, #101520 15%, #080c12 33%);
+  pointer-events: none;
+}
+
 .hero__card-caption {
   position: absolute;
-  inset: calc(var(--hero-card-width) * 0.026);
+  inset: calc(var(--hero-card-width) * 0.015);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   padding: calc(var(--hero-card-width) * 0.029) calc(var(--hero-card-width) * 0.036);
   border-radius: calc(var(--hero-card-width) * 0.04);
-  background: linear-gradient(transparent 48%, rgb(6 11 35 / 76%));
+  background: linear-gradient(transparent 44%, rgb(3 9 23 / 84%));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
   font-size: calc(var(--hero-card-width) * 0.033);
   line-height: 1.25;
@@ -435,62 +523,40 @@ a.hero__card.is-front {
   cursor: pointer;
 }
 
+.has-hero-motion .hero__card {
+  -webkit-box-reflect: below calc(7 * var(--hero-unit))
+    linear-gradient(to top, rgb(231 243 255 / 23%), transparent 63%);
+}
+
+/* Still, linked previews for reduced motion, also available before JS initializes. */
+.hero:not(.has-hero-motion):has(.hero__card) .hero__still { display: none; }
+.hero:not(.has-hero-motion) .hero__stage {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: var(--gutter);
+  inset: 47% 3% 6%;
+  overflow-x: auto;
+  padding: 8px;
+  touch-action: auto;
+}
+.hero:not(.has-hero-motion) .hero__card {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  width: min(var(--hero-card-width), 29%);
+  pointer-events: auto;
+}
+
 @media (hover: hover) {
   .hero__card.is-front:hover {
     translate: 0 calc(-6 * var(--hero-unit));
   }
 }
 
-.hero__next {
-  position: absolute;
-  z-index: 3;
-  bottom: calc(16 * var(--hero-unit));
-  left: 50%;
-  width: max(44Px, 38 * var(--hero-unit)); /* минимальная зона касания в CSS-пикселях */
-  aspect-ratio: 1;
-  padding: 3px;
-  border-radius: 50%;
-  transform: translateX(-50%);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.hero__next svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-  fill: none;
-  stroke: rgb(255 255 255 / 45%);
-  stroke-width: 1.4;
-}
-
-.hero__progress {
-  stroke: white;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.hero__next::after {
-  content: '';
-  position: absolute;
-  inset: 34%;
-  border-radius: 50%;
-  background: var(--c-muted);
-}
-
-.hero__next:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.hero__card:focus-visible,
-.hero__next:focus-visible {
+.hero__card:focus-visible {
   outline: 2px solid var(--c-gold);
   outline-offset: 4px;
-}
-
-@keyframes hero-hint {
-  50% { transform: scale(0.78); opacity: 0.8; }
 }
 
 /* =========================================================
@@ -1255,7 +1321,7 @@ select.field__control {
   padding: 50px 0 150px;
 }
 
-.audience--kids:has(+ .service.has-service-motion) {
+.audience--kids:has(+ .page-tunnel > .service.has-service-motion) {
   padding-bottom: 40px;
 }
 
@@ -1428,6 +1494,44 @@ select.field__control {
 /* =========================================================
    09. Сервис
    ========================================================= */
+.page-tunnel {
+  --tunnel-tint: color-mix(in srgb, var(--c-blue) 24%, transparent);
+  --g-navy-blue: linear-gradient(180deg, transparent 39%, var(--tunnel-tint) 100%);
+  --g-blue-navy: linear-gradient(180deg, var(--tunnel-tint) 0%, transparent 100%);
+}
+
+.page-tunnel__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.page-tunnel__scene {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.page-tunnel__scene canvas,
+.page-tunnel__scene::before {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 100dvh;
+}
+
+.page-tunnel__scene::before {
+  content: '';
+  background: url('/img/hero-bg.webp') center / cover no-repeat;
+  transform: scale(var(--tunnel-photo-scale, 1));
+  transform-origin: 50% 48%;
+}
+
+.page-tunnel__scene canvas { visibility: hidden; }
+.page-tunnel__scene canvas.is-rendered { visibility: visible; }
+
 .service {
   --service-title-line-height: 64px;
   position: relative;
@@ -1440,7 +1544,7 @@ select.field__control {
   inset: 0;
 }
 
-.service__blue {
+.service__cover {
   display: none;
 }
 
@@ -1451,23 +1555,23 @@ select.field__control {
   min-height: calc(var(--service-scene-height) + clamp(670px, 82svh, 880px));
   /* Блок видео входит поверх нижнего края закреплённого фона. */
   margin-bottom: calc(-1 * var(--service-end-overlap));
-  background: var(--c-blue);
+  clip-path: inset(0 0 var(--service-end-overlap));
+  background: transparent;
 }
 
 .has-service-motion .service__scene {
   position: sticky;
   inset: var(--header-h) auto auto;
   height: var(--service-scene-height);
-  background: var(--c-cream);
-  color: var(--c-ink);
+  background: linear-gradient(180deg, transparent 39%, var(--tunnel-tint) calc(100% - var(--service-end-overlap)));
 }
 
-.has-service-motion .service__blue {
+.has-service-motion .service__cover {
   position: absolute;
   inset: 0;
   display: block;
-  background: linear-gradient(180deg, var(--c-navy) 39%, var(--c-blue) calc(100% - var(--service-end-overlap)));
-  color: var(--c-white);
+  background: var(--c-cream);
+  color: var(--c-ink);
   pointer-events: none;
 }
 
@@ -1547,7 +1651,7 @@ select.field__control {
    ========================================================= */
 .studio-video {
   padding: 13px 0 12px;
-  background: var(--c-blue);
+  background: var(--tunnel-tint);
 }
 
 .service.has-service-motion + .studio-video {
@@ -1575,7 +1679,7 @@ select.field__control {
    ========================================================= */
 .reviews {
   padding: 114px 0 57px;
-  background: var(--c-blue);
+  background: var(--tunnel-tint);
 }
 
 .reviews__head {
@@ -1918,7 +2022,6 @@ select.field__control {
    ========================================================= */
 .mentors {
   padding: 34px 0 101px;
-  background: var(--c-navy);
 }
 
 .mentors__title {
