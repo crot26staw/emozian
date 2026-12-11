@@ -240,7 +240,6 @@
     font-size: 20px;
     line-height: 25px;
     letter-spacing: -1px;
-    white-space: normal;
   }
 
   .dir-card__title br, .review br, .mentor-card__text br,
@@ -352,6 +351,7 @@
   }
 
   .offer--light { border: 0; color: var(--c-navy); }
+  .offer__title { white-space: normal; }
   .program .offer__info, .offer--light .offer__info { height: auto; gap: 12px; }
   .offer__prices { gap: 12px; }
 
@@ -622,7 +622,6 @@
   .contacts__list { gap: var(--mobile-gap); margin-top: var(--mobile-gap); }
   .contacts__list dd { top: auto; margin-top: 8px; letter-spacing: -0.128px; }
   .contacts__phone-row { gap: var(--mobile-gap); margin: 0; }
-  .contacts__phone-row > div:first-child { flex: auto; }
   .contacts__metro { margin-top: var(--mobile-gap); line-height: 17px; }
 
   .cta {
