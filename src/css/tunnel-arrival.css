@@ -1,20 +1,22 @@
-.hero__scene.at-arrival { height: 100dvh; }
-
-.hero__scene.at-arrival,
-#adults:has(> .is-entering) { touch-action: pan-y pinch-zoom; }
-
 .in-motion .hero__bg {
   object-position: 50% 55%;
   transform-origin: 50% 55%;
 }
 
+#adults.is-approaching {
+  opacity: var(--entry-opacity, 0);
+  pointer-events: none;
+  touch-action: pan-y pinch-zoom;
+}
+
 #adults:has(> .is-entering) {
-  opacity: var(--entry-opacity);
+  /* Keep the anchor and following sections in document flow during projection. */
+  height: var(--chapter-height);
 }
 
 #adults:has(> .is-entering)::before {
   content: '';
-  position: absolute;
+  position: fixed;
   inset: var(--panel-top) var(--panel-right) auto var(--panel-left);
   height: var(--panel-height);
   background: var(--c-cream);
@@ -22,8 +24,14 @@
 }
 
 #adults > .tunnel-sheet.is-entering {
+  position: fixed;
+  inset: 0 0 auto;
   transform-origin: 50% 0;
   transform: translate(var(--entry-x), var(--entry-y)) scale(var(--entry-scale));
   clip-path: inset(0 0 calc(100% - var(--entry-height)) 0);
   pointer-events: none;
+}
+
+#adults > .is-entering .audience__intro {
+  position: static;
 }

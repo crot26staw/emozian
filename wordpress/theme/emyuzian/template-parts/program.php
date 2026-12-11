@@ -16,18 +16,16 @@ $slides = array_slice( $b['slides'], 0, 5 );
 		<h2 class="program__title"><?php echo emy_lines( $b['title'] ); ?></h2>
 		<?php if ( count( $slides ) === 5 ) : ?>
 			<div class="carousel" data-carousel>
-				<div class="carousel__stage"><div class="carousel__orbit">
+				<div class="carousel__stage" role="group" aria-label="Галерея" aria-keyshortcuts="ArrowLeft ArrowRight" tabindex="0"><div class="carousel__orbit">
 					<?php foreach ( $slides as $i => $slide ) : ?>
 						<figure class="carousel__slide" data-pos="<?php echo (int) $i - 2; ?>" data-caption="<?php echo esc_attr( $slide['caption'] ); ?>"<?php if ( 2 !== $i ) { echo ' aria-hidden="true"'; } ?>>
 							<?php
 							$image_attrs = array();
 							if ( 'vocal' === $block && 0 === $i ) {
 								$image_attrs['style'] = 'object-position: center 25%';
-							} elseif ( 'vocal' === $block && 3 === $i ) {
-								$image_attrs['style'] = 'object-fit: contain';
 							}
-							echo emy_image( $slide['image'], $image_attrs );
 							?>
+							<span class="carousel__plate"><?php echo emy_content_media( $slide, $image_attrs ); ?></span>
 						</figure>
 					<?php endforeach; ?>
 				</div></div>
@@ -35,7 +33,7 @@ $slides = array_slice( $b['slides'], 0, 5 );
 					<button class="carousel__btn" type="button" data-carousel-prev aria-label="Предыдущий слайд"><?php echo emy_image( 'img/icons/arrow-prev.svg' ); ?></button>
 					<button class="carousel__btn" type="button" data-carousel-next aria-label="Следующий слайд"><?php echo emy_image( 'img/icons/arrow-next.svg' ); ?></button>
 				</div>
-				<p class="carousel__caption<?php echo 'dance' === $block ? '' : ' carousel__caption--narrow'; ?>" data-carousel-caption aria-live="polite" aria-atomic="true"><?php echo emy_lines( $slides[2]['caption'] ); ?></p>
+				<p class="carousel__caption<?php echo 'dance' === $block ? '' : ' carousel__caption--narrow'; ?>" data-carousel-caption aria-live="polite" aria-atomic="true"><?php echo esc_html( $slides[2]['caption'] ); ?></p>
 			</div>
 		<?php endif; ?>
 		<?php get_template_part( 'template-parts/offers', null, array( 'block' => $block, 'offers' => $b['offers'] ) ); ?>

@@ -17,5 +17,5 @@ if [ ! -f .env ]; then
   )
 fi
 
-docker compose up -d --wait db wordpress mailpit
+docker compose up -d --wait web mailpit
 docker compose run --rm -T --entrypoint sh --env-from-file .env cli -s < docker/install-wordpress.sh

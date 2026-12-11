@@ -2,6 +2,11 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/inc/content.php';
+require_once __DIR__ . '/inc/lead-messengers.php';
+if ( is_admin() ) {
+    require_once __DIR__ . '/inc/lead-messenger-settings.php';
+    require_once __DIR__ . '/guide/admin.php';
+}
 require_once __DIR__ . '/inc/leads.php';
 
 add_action( 'after_setup_theme', static function () {

@@ -20,7 +20,10 @@
 	<?php get_template_part( 'template-parts/audience', null, array( 'block' => 'kids' ) ); ?>
 	<div class="page-tunnel">
 		<div class="page-tunnel__backdrop" aria-hidden="true">
-			<div class="page-tunnel__scene"><canvas></canvas></div>
+			<div class="page-tunnel__scene">
+				<canvas></canvas>
+				<div class="chapter-smoke page-tunnel__wall"><canvas></canvas></div>
+			</div>
 		</div>
 		<?php
 		foreach ( array( 'service', 'studio', 'reviews', 'signup', 'mentors', 'rent', 'contacts' ) as $section ) {

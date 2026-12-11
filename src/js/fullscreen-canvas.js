@@ -36,10 +36,12 @@ export function createFullscreenCanvas(canvas, fragmentSource, names, maxSize) {
   if (!gl) return null;
   let pass = createPass(gl, fragmentSource, names);
   if (!pass) return null;
+  const touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const rasterLimit = touch ? Math.min(maxSize, 720) : maxSize;
 
   function resize(width, height) {
     // Soft light and smoke don't need the pixel density of the text and videos above them.
-    const scale = Math.min(window.devicePixelRatio || 1, 1.2, maxSize / Math.max(width, height));
+    const scale = Math.min(window.devicePixelRatio || 1, 1.2, rasterLimit / Math.max(width, height));
     const w = Math.max(1, Math.round(width * scale));
     const h = Math.max(1, Math.round(height * scale));
     if (canvas.width !== w || canvas.height !== h) {

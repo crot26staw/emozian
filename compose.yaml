@@ -1,31 +1,32 @@
 name: emyuzian
 
+x-logging: &logging
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-wp-environment: &wp-environment
   WORDPRESS_DB_HOST: db:3306
   WORDPRESS_DB_NAME: wordpress
   WORDPRESS_DB_USER: wordpress
   WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Run docker/setup.sh first}
   WP_ENVIRONMENT_TYPE: local
-  # Keep local SMTP settings in Docker so the database can be moved to hosting.
   WORDPRESS_CONFIG_EXTRA: |
-    define( 'WPMS_ON', true );
-    define( 'WPMS_MAILER', 'smtp' );
-    define( 'WPMS_SMTP_HOST', 'mailpit' );
-    define( 'WPMS_SMTP_PORT', 1025 );
-    define( 'WPMS_SSL', 'none' );
-    define( 'WPMS_SMTP_AUTH', false );
-    define( 'WPMS_SMTP_AUTOTLS', false );
-    define( 'WPMS_MAIL_FROM', 'wordpress@emyuzian.test' );
-    define( 'WPMS_MAIL_FROM_FORCE', true );
+    define( 'DISALLOW_FILE_EDIT', true );
 
 x-wp-volumes: &wp-volumes
   - wordpress:/var/www/html
   - ./wordpress/theme/emyuzian:/var/www/html/wp-content/themes/emyuzian:ro
+  - ./wordpress/mu-plugins/emy-legacy-redirects.php:/var/www/html/wp-content/mu-plugins/emy-legacy-redirects.php:ro
+  - ./docker/local-cron.php:/var/www/html/wp-content/mu-plugins/emy-local-cron.php:ro
+  - ./docker/local-mail.php:/var/www/html/wp-content/mu-plugins/emy-local-mail.php:ro
   - ./docker/uploads.ini:/usr/local/etc/php/conf.d/emyuzian-uploads.ini:ro
 
 services:
   db:
-    image: mariadb:11.4@sha256:d1891ede5a559f1086f55053bb8cc1569b0298338c4d72d71725a7f74f6ba620
+    build: { context: ./docker, target: db }
+    logging: *logging
     environment:
       MARIADB_DATABASE: wordpress
       MARIADB_USER: wordpress
@@ -41,27 +42,46 @@ services:
       retries: 20
 
   wordpress:
-    image: wordpress:php8.3-apache@sha256:8801a1239d7ba9fb340a5fc5ba0bf7f8d3652adbd64893e3fba7992ba618108e
+    build: { context: ./docker, target: wordpress }
+    logging: *logging
     depends_on:
       db:
         condition: service_healthy
     environment: *wp-environment
-    ports:
-      - "127.0.0.1:${WP_PORT:-8081}:80"
     volumes: *wp-volumes
     healthcheck:
-      test: ["CMD-SHELL", "test -s /var/www/html/wp-config.php && php -r 'exit(@fsockopen(\"localhost\", 80) ? 0 : 1);'"]
+      test: ["CMD-SHELL", "test -s /var/www/html/wp-config.php && php -r 'exit(@fsockopen(\"127.0.0.1\", 9000) ? 0 : 1);'"]
       interval: 3s
       timeout: 5s
       retries: 30
 
+  web:
+    build: { context: ./docker, target: web }
+    logging: *logging
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WP_PORT:-8081}:80"
+    volumes:
+      - ./docker/site.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - wordpress:/var/www/html:ro
+      - ./wordpress/theme/emyuzian:/var/www/html/wp-content/themes/emyuzian:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   mailpit:
-    image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
+    build: { context: ./docker, target: mailpit }
+    logging: *logging
     ports:
       - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
 
   cli:
-    image: wordpress:cli-php8.3@sha256:6bcc7bb91f5157c4b915e74ee131873e99c1c1ff48f602e4a6f6cd17827305cb
+    build: { context: ./docker, target: cli }
+    logging: *logging
     profiles: ["tools"]
     user: "33:33"
     depends_on:

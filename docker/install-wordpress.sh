@@ -3,6 +3,7 @@
 set -eu
 
 if ! wp core is-installed; then
+  : "${WP_ADMIN_PASSWORD:?Set a unique administrator password in .env}"
   wp core install \
     --url="http://localhost:${WP_PORT:-8081}" \
     --title='Эмюзиан' --admin_user="$WP_ADMIN_USER" --admin_email="$WP_ADMIN_EMAIL" \
@@ -16,14 +17,25 @@ fi
 wp site switch-language ru_RU
 
 if ! wp plugin is-installed carbon-fields; then
-  wp plugin install https://carbonfields.net/zip/v3.6.11/
+  plugin_tmp=$(mktemp -d)
+  trap 'rm -rf "$plugin_tmp"' EXIT
+  archive="$plugin_tmp/carbon-fields.zip"
+  curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+    https://carbonfields.net/zip/v3.6.11/ --output "$archive"
+  printf '%s  %s\n' 9318fab722781f466cb86e6ee3abbeff6f50c8651685d4fa6a25bcfecbf02867 "$archive" | sha256sum -c -
+  wp plugin install "$archive"
 fi
 wp plugin activate carbon-fields
 
-if ! wp plugin is-installed wp-mail-smtp; then
-  wp plugin install wp-mail-smtp --version=4.10.5
+# Local SMTP is handled by the Compose-only must-use plugin.
+if wp plugin is-active wp-mail-smtp; then
+  wp plugin deactivate wp-mail-smtp
 fi
-wp plugin activate wp-mail-smtp
+
+if ! wp plugin is-installed wordpress-seo; then
+  wp plugin install wordpress-seo --version=29.0
+fi
+wp plugin activate wordpress-seo
 
 front_id=$(wp option get page_on_front)
 if [ "$front_id" = 0 ] || [ -z "$front_id" ]; then

@@ -2,9 +2,12 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; script-src 'self'; object-src 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Эмюзиан — танцы и вокал в Красногорске</title>
-    <meta name="description" content="Танцы, вокал и игра на инструментах в Красногорске для детей, подростков и взрослых. С нуля и для опытных: группа до 10 человек или индивидуально." />
+    <title>%VITE_SEO_TITLE%</title>
+    <meta name="description" content="%VITE_SEO_DESCRIPTION%" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="preload" href="/fonts/Bounded-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/css/main.css" />
     <link rel="stylesheet" href="/src/css/mobile.css" />
@@ -28,13 +31,13 @@
         </button>
         <div class="header__menus" id="site-navigation" popover>
           <nav class="header__nav" aria-label="Направления">
-            <a href="#teens" data-scroll-to>подросткам</a>
-            <a href="#kids" data-scroll-to>детям</a>
-            <a href="#adults" data-scroll-to>взрослым</a>
+            <a href="#teens" data-scroll-to>Подросткам</a>
+            <a href="#kids" data-scroll-to>Детям</a>
+            <a href="#adults" data-scroll-to>Взрослым</a>
           </nav>
           <nav class="header__nav header__nav--right" aria-label="Услуги">
-            <a href="#rent" data-scroll-to>аренда залов</a>
-            <a href="#contacts" data-scroll-to>подарочный сертификат</a>
+            <a href="#rent" data-scroll-to>Аренда залов</a>
+            <a href="#contacts" data-scroll-to>Подарочный сертификат</a>
           </nav>
         </div>
       </div>
@@ -55,20 +58,20 @@
             <div class="hero__content">
               <p class="hero__eyebrow">Танцы и вокал в Красногорске:</p>
               <h1 class="hero__title" id="hero-title"><span class="hero__title-line1">от хобби</span><br />до большой сцены</h1>
-              <p class="hero__text">С нуля и для опытных: группа <span>от 10 человек или индивидуально</span></p>
+              <p class="hero__text">С нуля и для опытных: группа <span>до&nbsp;10&nbsp;человек или индивидуально</span></p>
             </div>
             <div class="hero__stage" role="group" aria-label="Направления и выступления студии">
-              <a class="hero__card" href="#kids" aria-label="Детям — вокал, инструменты и танцы">
+              <a class="hero__card" href="#kids">
                 <video src="/video/hero-kids.mp4" poster="/img/hero-kids.webp" width="960" height="540" muted loop playsinline preload="none" aria-hidden="true"></video>
-                <span class="hero__card-caption"><strong>Детям</strong><span>вокал<br />инструменты<br />танцы</span></span>
+                <span class="hero__card-caption"><strong>Дети</strong></span>
               </a>
-              <a class="hero__card" href="#teens" aria-label="Подросткам — вокал, инструменты и танцы">
+              <a class="hero__card" href="#teens">
                 <video src="/video/hero-teens.mp4" poster="/img/hero-teens.webp" width="960" height="540" muted loop playsinline preload="none" aria-hidden="true"></video>
-                <span class="hero__card-caption"><strong>Подросткам</strong><span>вокал<br />инструменты<br />танцы</span></span>
+                <span class="hero__card-caption"><strong>Подростки</strong></span>
               </a>
-              <a class="hero__card" href="#adults" aria-label="Взрослым — вокал, инструменты и танцы">
+              <a class="hero__card" href="#adults">
                 <video src="/video/hero-adults.mp4" poster="/img/hero-adults.webp" width="960" height="540" muted loop playsinline preload="none" aria-hidden="true"></video>
-                <span class="hero__card-caption"><strong>Взрослым</strong><span>вокал<br />инструменты<br />танцы</span></span>
+                <span class="hero__card-caption"><strong>Взрослые</strong></span>
               </a>
             </div>
           </div>
@@ -80,7 +83,7 @@
       <div class="tunnel-sheet">
       <div class="chapter-smoke" aria-hidden="true"><canvas></canvas></div>
       <section class="teens">
-        <div class="section-label"><span>подросткам</span></div>
+        <div class="section-label"><span>Подросткам</span></div>
         <div class="container">
           <header class="section-head">
             <p class="section-head__pre">Не кружок,</p>
@@ -116,13 +119,13 @@
           <h2 class="program__title">Танцы в&nbsp;разных стилях</h2>
 
           <div class="carousel" data-carousel>
-            <div class="carousel__stage">
+            <div class="carousel__stage" role="group" aria-label="Фотогалерея" aria-keyshortcuts="ArrowLeft ArrowRight" tabindex="0">
               <div class="carousel__orbit">
-                <figure class="carousel__slide" data-pos="-2" data-caption="Подростки здесь растут&#10;в компании своих" aria-hidden="true"><img src="/img/teens-dance-9577.webp" alt="Четыре танцовщицы в белом поднимают руки на фоне облаков" /></figure>
-                <figure class="carousel__slide" data-pos="-1" data-caption="Выезжаем на танцевальные батлы&#10;и проверяем себя в деле" aria-hidden="true"><img src="/img/teens-dance-3073.webp" alt="Три танцора выступают на сцене в красном свете" /></figure>
-                <figure class="carousel__slide" data-pos="0" data-caption="В конце первого занятия вы уже танцуете&#10;современные связки"><img src="/img/teens-dance-1269.webp" alt="Команда в камуфляжных брюках танцует хип-хоп на сцене" /></figure>
-                <figure class="carousel__slide" data-pos="1" data-caption="Хип-хоп и современная хореография&#10;в подростковых группах" aria-hidden="true"><img src="/img/teens-dance-0968.webp" alt="Танцовщица в худи в луче прожектора" /></figure>
-                <figure class="carousel__slide" data-pos="2" data-caption="Выезжаем на танцевальные батлы&#10;и проверяем себя в деле" aria-hidden="true"><img src="/img/teens-dance-2712.webp" alt="Танцор в чёрной футболке выступает в кругу зрителей" /></figure>
+                <figure class="carousel__slide" data-pos="-2" data-caption="Выступаем на&nbsp;сцене в&nbsp;разных стилях" aria-hidden="true"><span class="carousel__plate"><img src="/img/teens-dance-9577.webp" alt="Четыре танцовщицы в белом поднимают руки на фоне облаков" /></span></figure>
+                <figure class="carousel__slide" data-pos="-1" data-caption="Танцуем не&nbsp;только хип-хоп: есть джаз и&nbsp;контемпорари" aria-hidden="true"><span class="carousel__plate"><img src="/img/teens-dance-3073.webp" alt="Три танцора выступают на сцене в красном свете" /></span></figure>
+                <figure class="carousel__slide" data-pos="0" data-caption="В конце первого занятия вы уже танцуете&#10;современные связки"><span class="carousel__plate"><img src="/img/teens-dance-1269.webp" alt="Команда в камуфляжных брюках танцует хип-хоп на сцене" /></span></figure>
+                <figure class="carousel__slide" data-pos="1" data-caption="Приглашаем на&nbsp;мастер-классы известных танцоров" aria-hidden="true"><span class="carousel__plate"><img src="/img/teens-dance-0968.webp" alt="Танцовщица в худи в луче прожектора" /></span></figure>
+                <figure class="carousel__slide" data-pos="2" data-caption="Выезжаем на танцевальные батлы&#10;и проверяем себя в деле" aria-hidden="true"><span class="carousel__plate"><img src="/img/teens-dance-2712.webp" alt="Танцор в чёрной футболке выступает в кругу зрителей" /></span></figure>
               </div>
             </div>
             <div class="carousel__nav">
@@ -139,9 +142,9 @@
                   <h3 class="offer__title">Хип-хоп</h3>
                   <p class="offer__text">Идёт добор в&nbsp;подростковую группу</p>
                 </div>
-                <div class="price"><span class="price__label">в группе</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
+                <div class="price"><span class="price__label">Группа</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
               </div>
-              <a href="#signup" class="btn btn--white" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--white">Записаться на пробное</a>
             </article>
             <article class="offer">
               <div class="offer__info">
@@ -149,9 +152,9 @@
                   <h3 class="offer__title">Современная хореография</h3>
                   <p class="offer__text">Идёт добор в&nbsp;подростковую группу</p>
                 </div>
-                <div class="price"><span class="price__label">в группе</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
+                <div class="price"><span class="price__label">Группа</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
               </div>
-              <a href="#signup" class="btn btn--white" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--white">Записаться на пробное</a>
             </article>
           </div>
         </div>
@@ -174,13 +177,13 @@
           <h2 class="program__title">Вокал</h2>
 
           <div class="carousel" data-carousel>
-            <div class="carousel__stage">
+            <div class="carousel__stage" role="group" aria-label="Фотогалерея" aria-keyshortcuts="ArrowLeft ArrowRight" tabindex="0">
               <div class="carousel__orbit">
-                <figure class="carousel__slide" data-pos="-2" data-caption="Занимайтесь для души&#10;или готовьтесь к выступлениям" aria-hidden="true"><img src="/img/teens-vocal-9096.webp" alt="Вокалистка в чёрном с микрофоном на сцене перед музыкантами" style="object-position: center 25%" /></figure>
-                <figure class="carousel__slide" data-pos="-1" data-caption="Наставника подберём&#10;под ваш голос и цель" aria-hidden="true"><img src="/img/teens-vocal-3071.webp" alt="Четыре участницы выступления у микрофонов с акустической гитарой" /></figure>
-                <figure class="carousel__slide" data-pos="0" data-caption="Споёте любимую песню в&nbsp;микрофон&#10;уже на&nbsp;первом занятии"><img src="/img/teens-vocal-2845.webp" alt="Вокалистка в белой рубашке поёт в микрофон" /></figure>
-                <figure class="carousel__slide" data-pos="1" data-caption="Пойте вместе с ровесниками&#10;в группе до&nbsp;10 человек" aria-hidden="true"><img src="/img/teens-vocal-5434.webp" alt="Вокальная группа выступает на сцене в белых блузках и клетчатых юбках" style="object-fit: contain" /></figure>
-                <figure class="carousel__slide" data-pos="2" data-caption="Наставника подберём&#10;под ваш голос и цель" aria-hidden="true"><img src="/img/teens-vocal-3071.webp" alt="Четыре участницы выступления у микрофонов с акустической гитарой" /></figure>
+                <figure class="carousel__slide" data-pos="-2" data-caption="Подготовим к&nbsp;конкурсам, выступлениям и&nbsp;поступлению" aria-hidden="true"><span class="carousel__plate"><img src="/img/teens-vocal-9096.webp" alt="Вокалистка в чёрном с микрофоном на сцене перед музыкантами" style="object-position: center 25%" /></span></figure>
+                <figure class="carousel__slide" data-pos="-1" data-caption="Освоите модные фишки: хрипоту, расщепление и&nbsp;даже гроулинг" aria-hidden="true"><span class="carousel__plate"><img src="/img/teens-vocal-3071.webp" alt="Четыре участницы выступления у микрофонов с акустической гитарой" /></span></figure>
+                <figure class="carousel__slide" data-pos="0" data-caption="Споёте любимую песню в&nbsp;микрофон&#10;уже на&nbsp;первом занятии"><span class="carousel__plate"><img src="/img/teens-vocal-2845.webp" alt="Вокалистка в белой рубашке поёт в микрофон" /></span></figure>
+                <figure class="carousel__slide" data-pos="1" data-caption="Классическая основа и&nbsp;современные приёмы, которые нравятся молодёжи" aria-hidden="true"><span class="carousel__plate"><img src="/img/teens-vocal-5434.webp" width="1000" height="667" alt="Вокальная группа выступает на сцене в белых блузках и клетчатых юбках" /></span></figure>
+                <figure class="carousel__slide" data-pos="2" data-caption="На&nbsp;первом занятии поймёте, как устроен ваш голос и&nbsp;на&nbsp;что он способен" aria-hidden="true"><span class="carousel__plate"><img src="/img/teens-vocal-3071.webp" alt="Четыре участницы выступления у микрофонов с акустической гитарой" /></span></figure>
               </div>
             </div>
             <div class="carousel__nav">
@@ -197,9 +200,9 @@
                   <h3 class="offer__title">Вокал в группе</h3>
                   <p class="offer__text">Занятия вместе с&nbsp;ровесниками, до&nbsp;10&nbsp;человек</p>
                 </div>
-                <div class="price"><span class="price__label">в группе</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
+                <div class="price"><span class="price__label">Группа</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
               </div>
-              <a href="#signup" class="btn btn--white" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--white">Записаться на пробное</a>
             </article>
             <article class="offer">
               <div class="offer__info">
@@ -207,9 +210,9 @@
                   <h3 class="offer__title">Индивидуальный вокал</h3>
                   <p class="offer__text">Наставника подберём под ваш голос и&nbsp;цель</p>
                 </div>
-                <div class="price"><span class="price__label">в группе</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
+                <div class="price"><span class="price__label">Индивидуально</span><span class="price__value">от&nbsp;2&nbsp;300&nbsp;₽</span></div>
               </div>
-              <a href="#signup" class="btn btn--white" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--white">Записаться на пробное</a>
             </article>
           </div>
         </div>
@@ -223,13 +226,13 @@
           <h2 class="program__title">Игра на&nbsp;инструментах</h2>
 
           <div class="carousel" data-carousel>
-            <div class="carousel__stage">
+            <div class="carousel__stage" role="group" aria-label="Фотогалерея" aria-keyshortcuts="ArrowLeft ArrowRight" tabindex="0">
               <div class="carousel__orbit">
-                <figure class="carousel__slide" data-pos="-2" data-caption="Гитара, фортепиано и саксофон&#10;на индивидуальных занятиях" aria-hidden="true"><img src="/img/teens-instruments-0659.webp" alt="Музыкант играет на акустической гитаре" /></figure>
-                <figure class="carousel__slide" data-pos="-1" data-caption="Начните с нуля&#10;или продолжите занятия с наставником" aria-hidden="true"><img src="/img/teens-instruments-0659.webp" alt="Музыкант играет на акустической гитаре" /></figure>
-                <figure class="carousel__slide" data-pos="0" data-caption="Любимая мелодия зазвучит уже&#10;на&nbsp;первом занятии"><img src="/img/teens-instruments-2749.webp" alt="Выступление с электрогитарой на сцене" /></figure>
-                <figure class="carousel__slide" data-pos="1" data-caption="Гитара, фортепиано и саксофон&#10;на индивидуальных занятиях" aria-hidden="true"><img src="/img/teens-instruments-2749.webp" alt="Выступление с электрогитарой на сцене" /></figure>
-                <figure class="carousel__slide" data-pos="2" data-caption="Начните с нуля&#10;или продолжите занятия с наставником" aria-hidden="true"><img src="/img/teens-instruments-0659.webp" alt="Музыкант играет на акустической гитаре" /></figure>
+                <figure class="carousel__slide" data-pos="-2" data-caption="Гитаристы собираются в&nbsp;бэнды вместе с&nbsp;вокалистами и&nbsp;играют в&nbsp;клубах" aria-hidden="true"><span class="carousel__plate"><img src="/img/teens-instruments-0659.webp" alt="Музыкант играет на акустической гитаре" /></span></figure>
+                <figure class="carousel__slide" data-pos="-1" data-caption="Любимая мелодия зазвучит уже на&nbsp;первом занятии" aria-hidden="true"><span class="carousel__plate"><img src="/img/teens-instruments-0659.webp" alt="Музыкант играет на акустической гитаре" /></span></figure>
+                <figure class="carousel__slide" data-pos="0" data-caption="Любимая мелодия зазвучит уже&#10;на&nbsp;первом занятии"><span class="carousel__plate"><img src="/img/teens-instruments-2749.webp" alt="Выступление с электрогитарой на сцене" /></span></figure>
+                <figure class="carousel__slide" data-pos="1" data-caption="Наставника подберём под ваш уровень и&nbsp;цель" aria-hidden="true"><span class="carousel__plate"><img src="/img/teens-instruments-2749.webp" alt="Выступление с электрогитарой на сцене" /></span></figure>
+                <figure class="carousel__slide" data-pos="2" data-caption="Гитаристы собираются в&nbsp;бэнды вместе с&nbsp;вокалистами и&nbsp;играют в&nbsp;клубах" aria-hidden="true"><span class="carousel__plate"><img src="/img/teens-instruments-0659.webp" alt="Музыкант играет на акустической гитаре" /></span></figure>
               </div>
             </div>
             <div class="carousel__nav">
@@ -246,9 +249,9 @@
                   <h3 class="offer__title">Гитара</h3>
                   <p class="offer__text">Индивидуальные занятия</p>
                 </div>
-                <div class="price"><span class="price__label">индивидуально</span><span class="price__value">от&nbsp;2500&nbsp;₽</span></div>
+                <div class="price"><span class="price__label">Индивидуально</span><span class="price__value">от&nbsp;2&nbsp;500&nbsp;₽</span></div>
               </div>
-              <a href="#signup" class="btn btn--white" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--white">Записаться на пробное</a>
             </article>
             <article class="offer offer--compact">
               <div class="offer__info">
@@ -256,9 +259,9 @@
                   <h3 class="offer__title">Фортепиано</h3>
                   <p class="offer__text">Индивидуальные занятия</p>
                 </div>
-                <div class="price"><span class="price__label">индивидуально</span><span class="price__value">от&nbsp;2300&nbsp;₽</span></div>
+                <div class="price"><span class="price__label">Индивидуально</span><span class="price__value">от&nbsp;2&nbsp;300&nbsp;₽</span></div>
               </div>
-              <a href="#signup" class="btn btn--white" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--white">Записаться на пробное</a>
             </article>
             <article class="offer offer--compact">
               <div class="offer__info">
@@ -266,9 +269,9 @@
                   <h3 class="offer__title">Саксофон</h3>
                   <p class="offer__text">Индивидуальные занятия</p>
                 </div>
-                <div class="price"><span class="price__label">индивидуально</span><span class="price__value">уточняйте</span></div>
+                <div class="price"><span class="price__label">Индивидуально</span><span class="price__value">уточняйте</span></div>
               </div>
-              <a href="#signup" class="btn btn--white" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--white">Записаться на пробное</a>
             </article>
           </div>
         </div>
@@ -282,7 +285,7 @@
       <section class="audience audience--adults tunnel-sheet">
         <div class="audience__intro-track">
           <div class="audience__intro">
-            <div class="section-label section-label--light"><span>взрослым</span></div>
+            <div class="section-label section-label--light"><span>Взрослым</span></div>
             <div class="container">
               <header class="section-head section-head--dark">
                 <p class="section-head__pre">Никогда не поздно:</p>
@@ -291,7 +294,9 @@
               </header>
 
               <div class="audience__body">
-                <div class="audience__media"><img src="/img/adult.webp" alt="Ученица студии поёт в микрофон" width="871" height="785" /></div>
+                <div class="audience__media">
+                  <video src="/video/adults-performance.mp4" poster="/img/adult.webp" controls muted loop playsinline preload="none" width="1280" height="720" aria-label="Выступления взрослых учеников студии"></video>
+                </div>
                 <ul class="points">
                   <li class="points__item">
                     <h3 class="points__title">Наставник под вас</h3>
@@ -320,10 +325,10 @@
                   <p class="offer__text">Сейчас есть места. Споёте любимую песню в&nbsp;микрофон уже на&nbsp;первом занятии</p>
                 </div>
                 <div class="offer__prices">
-                  <div class="price"><span class="price__label">индивидуально</span><span class="price__value">от&nbsp;2300&nbsp;₽</span></div>
+                  <div class="price"><span class="price__label">Индивидуально</span><span class="price__value">от&nbsp;2&nbsp;300&nbsp;₽</span></div>
                 </div>
               </div>
-              <a href="#signup" class="btn btn--blue" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--blue">Записаться на пробное</a>
             </article>
             <article class="offer offer--light">
               <div class="offer__info">
@@ -332,10 +337,10 @@
                   <p class="offer__text">Гитара, фортепиано, саксофон. Любимая мелодия зазвучит уже на&nbsp;первом занятии, позже можно играть в&nbsp;бэнде</p>
                 </div>
                 <div class="offer__prices">
-                  <div class="price"><span class="price__label">индивидуально</span><span class="price__value">от&nbsp;2300&nbsp;₽</span></div>
+                  <div class="price"><span class="price__label">Индивидуально</span><span class="price__value">от&nbsp;2&nbsp;300&nbsp;₽</span></div>
                 </div>
               </div>
-              <a href="#signup" class="btn btn--blue" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--blue">Записаться на пробное</a>
             </article>
             <article class="offer offer--light">
               <div class="offer__info">
@@ -344,11 +349,11 @@
                   <p class="offer__text">Современные связки разучите уже на&nbsp;первом занятии. Занимайтесь в&nbsp;группе или индивидуально</p>
                 </div>
                 <div class="offer__prices">
-                  <div class="price"><span class="price__label">в группе</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
-                  <div class="price"><span class="price__label">индивидуально</span><span class="price__value">от&nbsp;2700&nbsp;₽</span></div>
+                  <div class="price"><span class="price__label">Группа</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
+                  <div class="price"><span class="price__label">Индивидуально</span><span class="price__value">от&nbsp;2&nbsp;700&nbsp;₽</span></div>
                 </div>
               </div>
-              <a href="#signup" class="btn btn--blue" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--blue">Записаться на пробное</a>
             </article>
           </div>
         </div>
@@ -359,12 +364,11 @@
 
       <!-- ============ 08. ДЕТЯМ ============ -->
       <section class="audience audience--kids" id="kids">
-        <div class="section-label section-label--light"><span>детям</span></div>
+        <div class="section-label section-label--light"><span>Детям</span></div>
         <div class="container">
           <header class="section-head section-head--dark">
             <h2 class="section-head__title audience__title">Танцы, вокал или всё сразу:</h2>
             <p class="section-head__sub">занятия идут подряд, вы&nbsp;свободны 2&nbsp;часа</p>
-            <p class="section-head__text">Приходите, даже если никогда не занимались: у&nbsp;нас очень дружелюбное комьюнити</p>
           </header>
 
           <div class="audience__body audience__body--reverse">
@@ -382,7 +386,9 @@
                 <p class="points__text">Слух, ритм, координация: подготовим к&nbsp;поступлению</p>
               </li>
             </ul>
-            <div class="audience__media"><img src="/img/kid.webp" alt="Мальчик поёт в микрофон" width="780" height="811" /></div>
+            <div class="audience__media">
+              <video src="/video/kids-performance.mp4" poster="/img/kids-performance-poster.webp" controls muted loop playsinline preload="none" width="1280" height="720" aria-label="Выступления детей на сцене"></video>
+            </div>
           </div>
 
           <div class="offers offers--3">
@@ -393,11 +399,11 @@
                   <p class="offer__text">Сначала физподготовка, потом постановка танца. Хип-хоп, эстрада, современные стили</p>
                 </div>
                 <div class="offer__prices">
-                  <div class="price"><span class="price__label">в группе</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
-                  <div class="price"><span class="price__label">индивидуально</span><span class="price__value">от&nbsp;2700&nbsp;₽</span></div>
+                  <div class="price"><span class="price__label">Группа</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
+                  <div class="price"><span class="price__label">Индивидуально</span><span class="price__value">от&nbsp;2&nbsp;700&nbsp;₽</span></div>
                 </div>
               </div>
-              <a href="#signup" class="btn btn--blue" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--blue">Записаться на пробное</a>
             </article>
             <article class="offer offer--light">
               <div class="offer__info">
@@ -406,11 +412,11 @@
                   <p class="offer__text offer__text--wide">Классическая основа и&nbsp;современные приёмы. Споёте любимую песню в&nbsp;микрофон на&nbsp;первом занятии</p>
                 </div>
                 <div class="offer__prices">
-                  <div class="price"><span class="price__label">в группе</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
-                  <div class="price"><span class="price__label">индивидуально</span><span class="price__value">от&nbsp;2300&nbsp;₽</span></div>
+                  <div class="price"><span class="price__label">Группа</span><span class="price__value">от&nbsp;790&nbsp;₽</span></div>
+                  <div class="price"><span class="price__label">Индивидуально</span><span class="price__value">от&nbsp;2&nbsp;300&nbsp;₽</span></div>
                 </div>
               </div>
-              <a href="#signup" class="btn btn--blue" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--blue">Записаться на пробное</a>
             </article>
             <article class="offer offer--light">
               <div class="offer__info">
@@ -419,10 +425,10 @@
                   <p class="offer__text">Гитара, фортепиано, саксофон. Наставника подбираем под ребёнка. Любимая мелодия зазвучит уже на&nbsp;первом занятии</p>
                 </div>
                 <div class="offer__prices">
-                  <div class="price"><span class="price__label">индивидуально</span><span class="price__value">от&nbsp;2300&nbsp;₽</span></div>
+                  <div class="price"><span class="price__label">Индивидуально</span><span class="price__value">от&nbsp;2&nbsp;300&nbsp;₽</span></div>
                 </div>
               </div>
-              <a href="#signup" class="btn btn--blue" aria-haspopup="dialog" aria-controls="lead-dialog">Записаться на пробное</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--blue">Записаться на пробное</a>
             </article>
           </div>
         </div>
@@ -430,7 +436,10 @@
 
       <div class="page-tunnel">
       <div class="page-tunnel__backdrop" aria-hidden="true">
-        <div class="page-tunnel__scene"><canvas></canvas></div>
+        <div class="page-tunnel__scene">
+          <canvas></canvas>
+          <div class="chapter-smoke page-tunnel__wall"><canvas></canvas></div>
+        </div>
       </div>
       <!-- ============ 09. СЕРВИС ============ -->
       <section class="service" id="service">
@@ -441,7 +450,9 @@
 
         <div class="service__inner">
           <article class="service-card" style="--x: 1.5rem; --y: 19.25rem">
-            <div class="service-card__photo"><img src="/img/adult.webp" alt="" /></div>
+            <div class="service-card__photo">
+              <video src="/video/freestyle-smoke-bruk-up.mp4" poster="/img/freestyle-smoke-bruk-up.webp" controls muted loop playsinline preload="none" width="1280" height="720" aria-label="Мастер-классы звёзд"></video>
+            </div>
             <h3 class="service-card__title">Мастер-классы звёзд</h3>
             <p class="service-card__text">К нам приезжают те, кого знает вся страна: Анна Бутурлина, голос Эльзы из&nbsp;«Холодного сердца», Владимир Смоук и&nbsp;другие</p>
           </article>
@@ -454,7 +465,7 @@
             <p class="service-card__text">Школа закрыта, ребёнок сам не выйдет. Администратор проводит его в&nbsp;класс и&nbsp;дождётся вас, если опоздаете</p>
           </article>
           <article class="service-card" style="--x: 60.5rem; --y: 6rem">
-            <div class="service-card__photo"><img src="/img/adult.webp" alt="" /></div>
+            <div class="service-card__photo"><img src="/img/service-lounge.webp" alt="Зона отдыха студии с двумя диванами и телевизором" width="1200" height="676" loading="lazy" /></div>
             <h3 class="service-card__title">Есть где отдохнуть</h3>
             <p class="service-card__text" style="--text-width: 23.25rem">Диваны, бесплатный кофе, раздевалки и&nbsp;место для рисования, пока дети занимаются</p>
           </article>
@@ -536,29 +547,33 @@
                 </div>
                 <div class="signup__contact">
                   <p class="signup__reply">Отвечу <br />за 15 минут</p>
-                  <a class="social" href="#" aria-label="MAX"><img src="/img/icons/social-max.svg" alt="" /></a>
-                  <a class="social" href="#" aria-label="Telegram"><img src="/img/icons/social-telegram.svg" alt="" /></a>
+                  <a class="social" href="%VITE_MAX_URL%" target="_blank" rel="noopener" aria-label="MAX"><img src="/img/icons/social-max.svg" alt="" /></a>
+                  <a class="social" href="%VITE_TELEGRAM_URL%" target="_blank" rel="noopener" aria-label="Telegram"><img src="/img/icons/social-telegram.svg" alt="" /></a>
                 </div>
               </div>
             </div>
 
-            <form class="form signup__form" aria-labelledby="signup-title" action="#" method="post">
+            <form class="form signup__form" aria-labelledby="signup-title" method="dialog" data-static-lead>
               <div class="form__row">
                 <label class="field field--grow">
                   <span class="field__label">Направление</span>
                   <select class="field__control" name="direction">
                     <option>Танцы</option>
                     <option>Вокал</option>
-                    <option>Игра на инструментах</option>
+                    <option>Гитара</option>
+                    <option>Фортепиано</option>
+                    <option>Саксофон</option>
+                    <option>Подарочный сертификат</option>
+                    <option>Пока не знаю, помогите выбрать</option>
                   </select>
                 </label>
                 <label class="field field--age">
                   <span class="field__label">Возраст</span>
                   <select class="field__control" name="age">
                     <option>До 6 лет</option>
-                    <option>7–12 лет</option>
-                    <option>13–17 лет</option>
-                    <option>18+</option>
+                    <option>7–10 лет</option>
+                    <option>11–17 лет</option>
+                    <option>Взрослый</option>
                   </select>
                 </label>
               </div>
@@ -568,11 +583,12 @@
               </label>
               <label class="checkbox">
                 <input type="checkbox" name="agree" required />
-                <span>Ознакомлен(а) с политикой конфиденциальности и даю согласие на обработку персональных данных</span>
+                <span>Ознакомлен(а) с&nbsp;политикой конфиденциальности и&nbsp;даю <a href="./personal-data-consent.html" target="_blank" rel="noopener">согласие</a> на&nbsp;обработку персональных данных</span>
               </label>
               <div class="form__submit">
                 <button class="btn btn--white btn--wide" type="submit">Записаться на пробное</button>
                 <p class="form__note">Пробное занятие: стоимость уточняйте</p>
+                <noscript><a href="tel:+79672237899">Для записи позвоните +7 (967) 223-78-99</a></noscript>
               </div>
             </form>
           </div>
@@ -627,7 +643,7 @@
                 <h3 class="hall-card__title">Малый вокальный</h3>
                 <p class="hall-card__price"><b>700&nbsp;₽</b> <span>/ час</span></p>
               </div>
-              <a href="#contacts" class="btn btn--white btn--block" aria-haspopup="dialog" aria-controls="lead-dialog">Забронировать</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--white btn--block">Забронировать</a>
             </article>
             <article class="hall-card" style="--x: 45.75rem; --y: 7.5625rem">
               <div class="hall-card__photo"><img src="/img/hall-big.webp" alt="Большой вокальный зал" /></div>
@@ -635,15 +651,15 @@
                 <h3 class="hall-card__title">Большой вокальный</h3>
                 <p class="hall-card__price"><b>900&nbsp;₽</b> <span>/ час</span></p>
               </div>
-              <a href="#contacts" class="btn btn--white btn--block" aria-haspopup="dialog" aria-controls="lead-dialog">Забронировать</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--white btn--block">Забронировать</a>
             </article>
             <article class="hall-card" style="--x: 52.8125rem; --y: 11.5625rem">
               <div class="hall-card__photo"><img src="/img/hall-dance.webp" alt="Танцевальный зал" /></div>
               <div class="hall-card__row">
                 <h3 class="hall-card__title">Танцевальный зал</h3>
-                <p class="hall-card__price"><b>1000&nbsp;₽</b> <span>/ час</span></p>
+                <p class="hall-card__price"><b>1&nbsp;000&nbsp;₽</b> <span>/ час</span></p>
               </div>
-              <a href="#contacts" class="btn btn--white btn--block" aria-haspopup="dialog" aria-controls="lead-dialog">Забронировать</a>
+              <a href="%VITE_BOOKING_URL%" target="_blank" rel="noopener" class="btn btn--white btn--block">Забронировать</a>
             </article>
           </div>
         </div>
@@ -654,32 +670,27 @@
         <div class="container">
           <div class="contacts__top">
             <div class="contacts__map-col">
-              <a class="contacts__map" href="#" target="_blank" rel="noopener">
-                <picture>
-                  <source media="(width &lt; 900px)" srcset="/img/map-mobile.webp" />
-                  <img src="/img/map.webp" alt="Карта: Красногорск, Красногорский бульвар, 25" width="1348" height="614" />
-                </picture>
-              </a>
+              <iframe class="contacts__map" src="https://yandex.ru/map-widget/v1/?ol=biz&amp;oid=137030744356&amp;mode=search&amp;lang=ru_RU&amp;z=16" title="Яндекс Карты — Красногорск, Красногорский бульвар, 25" loading="lazy" allowfullscreen></iframe>
               <p class="contacts__metro">Метро Мякинино: 5 минут на маршрутке или 15 пешком. Бесплатная парковка</p>
             </div>
             <div class="contacts__info">
               <h2 class="contacts__title">Запишитесь на&nbsp;занятия <br />или получите консультацию</h2>
               <dl class="contacts__list">
-                <div><dt>Адрес</dt><dd>Красногорск, Красногорский бульвар, 25</dd></div>
+                <div><dt>Адрес</dt><dd><a href="https://yandex.ru/maps/org/emyuzian/137030744356/" target="_blank" rel="noopener">Красногорск, Красногорский бульвар, 25</a></dd></div>
                 <div><dt>Режим работы</dt><dd>Без выходных, с 10:00 до 21:00</dd></div>
                 <div class="contacts__phone-row">
                   <div><dt>Телефон</dt><dd><a class="contacts__phone" href="tel:+79672237899">+7 (967) 223-78-99</a></dd></div>
                   <div class="contacts__socials">
-                    <a class="social" href="#" aria-label="MAX"><img src="/img/icons/social-max.svg" alt="" /></a>
-                    <a class="social" href="#" aria-label="Telegram"><img src="/img/icons/social-telegram.svg" alt="" /></a>
-                    <a class="social" href="#" aria-label="WhatsApp"><img src="/img/icons/social-whatsapp.svg" alt="" /></a>
+                    <a class="social" href="%VITE_MAX_URL%" target="_blank" rel="noopener" aria-label="MAX"><img src="/img/icons/social-max.svg" alt="" /></a>
+                    <a class="social" href="%VITE_TELEGRAM_URL%" target="_blank" rel="noopener" aria-label="Telegram"><img src="/img/icons/social-telegram.svg" alt="" /></a>
+                    <a class="social" href="%VITE_WHATSAPP_URL%" target="_blank" rel="noopener" aria-label="WhatsApp"><img src="/img/icons/social-whatsapp.svg" alt="" /></a>
                   </div>
                 </div>
               </dl>
             </div>
           </div>
 
-          <form class="cta" aria-labelledby="consultation-title" action="#" method="post">
+          <form class="cta" aria-labelledby="consultation-title" method="dialog" data-static-lead>
             <div class="cta__head">
               <h2 class="cta__title" id="consultation-title">Не знаете, <br />с чего начать?</h2>
               <div class="cta__aside">
@@ -694,9 +705,10 @@
               </label>
               <label class="checkbox">
                 <input type="checkbox" name="agree" required />
-                <span>Ознакомлен(а) с политикой конфиденциальности и даю согласие на обработку персональных данных</span>
+                <span>Ознакомлен(а) с&nbsp;политикой конфиденциальности и&nbsp;даю <a href="./personal-data-consent.html" target="_blank" rel="noopener">согласие</a> на&nbsp;обработку персональных данных</span>
               </label>
-              <button class="btn btn--white btn--cta" type="submit">Записаться на пробное</button>
+              <button class="btn btn--white btn--cta" type="submit">Получить консультацию</button>
+              <noscript><a href="tel:+79672237899">Для консультации позвоните +7 (967) 223-78-99</a></noscript>
             </div>
           </form>
         </div>
@@ -705,7 +717,8 @@
           <div class="container footer__inner">
             <a href="#rent" class="footer__nav-link" data-scroll-to>Аренда залов</a>
             <a href="#contacts" class="footer__nav-link" data-scroll-to>Подарочный сертификат</a>
-            <a href="#" class="footer__link">Политика конфиденциальности</a>
+            <a href="./personal-data-consent.html" class="footer__link">Согласие на обработку персональных данных</a>
+            <span class="footer__link">Политика конфиденциальности</span>
             <span class="footer__link">Сайт разработан DL BRAND</span>
           </div>
           <img class="footer__logo" src="/img/icons/logo-outline.svg" alt="" width="924" height="113" />
@@ -713,6 +726,8 @@
       </section>
       </div>
     </main>
+
+    <a class="gift-button" href="#contacts" data-scroll-to><span>Подарочный сертификат</span></a>
 
     <dialog class="lead-dialog" id="lead-dialog" aria-labelledby="lead-dialog-title" data-lenis-prevent>
       <div class="lead-dialog__panel">

@@ -7,8 +7,8 @@ $reviews = emy_block( 'reviews' );
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<?php if ( is_front_page() ) : ?>
-		<meta name="description" content="Танцы, вокал и игра на инструментах в Красногорске для детей, подростков и взрослых. С нуля и для опытных: группа до 10 человек или индивидуально.">
+	<?php if ( is_front_page() && ! defined( 'WPSEO_VERSION' ) ) : ?>
+		<meta name="description" content="<?php echo esc_attr( emy_seo_defaults()['description'] ); ?>">
 	<?php endif; ?>
 	<?php wp_head(); ?>
 </head>

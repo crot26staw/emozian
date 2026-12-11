@@ -1,7 +1,8 @@
-import { initLenis } from './lenis.js';
+import { initPageScroll } from './lenis.js';
 import { initAnimations } from './animations.js';
 import { initPhoneMasks } from './phone-mask.js';
 import { initLeadDialog } from './lead-dialog.js';
+import { initYouTubePlayback } from './youtube-playback.js';
 
 function initNavigation() {
   const menu = document.querySelector('.header__menus');
@@ -22,35 +23,40 @@ function initNavigation() {
   });
 }
 
-function initStudioVideo() {
-  const video = document.querySelector('.studio-video video');
-  if (!video) return;
+function initVisibleVideo(video) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const slide = video.closest('.carousel__slide');
+  const decorative = !!video.closest('a, [aria-hidden="true"]:not(.carousel__slide)');
   let visible = false;
 
   function sync() {
-    video.controls = reduced.matches;
-    if (visible && !document.hidden && !reduced.matches) {
-      video.play().catch(() => { video.controls = true; });
+    const active = visible && !slide?.hasAttribute('aria-hidden') && !document.hidden;
+    video.controls = active && reduced.matches && !decorative;
+    if (active && !reduced.matches) {
+      video.play().catch(error => {
+        if (error.name !== 'AbortError' && !decorative) video.controls = true;
+      });
     } else {
       video.pause();
     }
   }
 
   new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+    visible = entry.isIntersecting && entry.intersectionRect.width > 0 && entry.intersectionRect.height > 0;
     sync();
-  }).observe(video);
+  }, { threshold: [0, 0.01] }).observe(video);
+  if (slide) new MutationObserver(sync).observe(slide, { attributes: true, attributeFilter: ['aria-hidden'] });
   reduced.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  const lenis = initLenis();
-  initLeadDialog(lenis);
+  const pageScroll = initPageScroll();
+  initLeadDialog(pageScroll);
   initPhoneMasks();
   initNavigation();
-  initStudioVideo();
+  document.querySelectorAll('video[data-content-video]:not(.hero__card video), .studio-video video, .audience__media video, .service-card__photo video').forEach(initVisibleVideo);
+  document.querySelectorAll('[data-youtube-player]').forEach(initYouTubePlayback);
 
   document.querySelectorAll('form').forEach((form) => {
     // Capture invalid events because the browser blocks submit before it fires.
@@ -58,17 +64,21 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('reset', () => form.classList.remove('was-validated'));
     if (form.elements.namedItem('action')?.value === 'emy_lead') {
       form.addEventListener('submit', submitLead);
+    } else if (form.hasAttribute('data-static-lead')) {
+      // The static preview has no receiver for personal data.
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const status = leadStatus(form);
+        const phone = document.querySelector('.contacts__phone').cloneNode(true);
+        status.replaceChildren('Для записи позвоните в студию по номеру ', phone);
+      });
     }
   });
 
-  if (document.querySelector('.hero')) initAnimations(lenis);
+  if (document.querySelector('.hero')) initAnimations(pageScroll);
 });
 
-async function submitLead(event) {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const button = form.querySelector('[type="submit"]');
-  if (button.disabled) return;
+function leadStatus(form) {
   let status = form.querySelector('.emy-lead-status');
   if (!status) {
     status = document.createElement('p');
@@ -76,6 +86,15 @@ async function submitLead(event) {
     status.setAttribute('role', 'status');
     form.append(status);
   }
+  return status;
+}
+
+async function submitLead(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('[type="submit"]');
+  if (button.disabled) return;
+  const status = leadStatus(form);
   button.disabled = true;
   form.setAttribute('aria-busy', 'true');
   status.textContent = '';

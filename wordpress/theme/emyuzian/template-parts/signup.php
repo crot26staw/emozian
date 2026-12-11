@@ -1,14 +1,27 @@
-<?php $b = emy_block( 'signup' ); ?>
+<?php
+$b = emy_block( 'signup' );
+$mobile = emy_named_media( $b, 'mobile', 'mobile_image' );
+$dimensions = array( 'width' => 960, 'height' => 473 );
+$desktop_media = emy_content_media( $b, $dimensions );
+$mobile_media = emy_content_media( $mobile, $dimensions );
+?>
 <section class="signup" id="signup">
 	<div class="container">
 		<div class="signup__panel">
 			<h2 class="form__title" id="signup-title"><?php echo emy_lines( $b['title'] ); ?><br><span><?php echo emy_lines( $b['subtitle'] ); ?></span></h2>
 			<div class="signup__person">
 				<div class="signup__photo">
-					<picture>
-						<?php if ( emy_media_url( $b['mobile_image'] ) ) : ?><source media="(width &lt; 900px)" srcset="<?php echo esc_url( emy_media_url( $b['mobile_image'] ) ); ?>"><?php endif; ?>
-						<?php echo emy_image( $b['image'], array( 'width' => 960, 'height' => 473 ) ); ?>
-					</picture>
+					<?php if ( '' === $mobile_media ) : ?>
+						<?php echo $desktop_media; ?>
+					<?php elseif ( '' !== $desktop_media && 'image' === emy_media_type( $b ) && 'image' === emy_media_type( $mobile ) ) : ?>
+						<picture>
+							<source media="(width &lt; 900px)" srcset="<?php echo esc_url( emy_media_url( $mobile['image'] ) ); ?>">
+							<?php echo $desktop_media; ?>
+						</picture>
+					<?php else : ?>
+						<div class="signup__desktop-media"><?php echo $desktop_media; ?></div>
+						<div class="signup__mobile-media"><?php echo $mobile_media; ?></div>
+					<?php endif; ?>
 				</div>
 				<div class="signup__person-row">
 					<div><p class="signup__name"><?php echo esc_html( $b['name'] ); ?></p><p class="signup__role"><?php echo esc_html( $b['role'] ); ?></p></div>

@@ -1,8 +1,9 @@
-export function initLeadDialog(lenis) {
+export function initLeadDialog(pageScroll) {
   const dialog = document.querySelector('#lead-dialog');
   const signupForm = document.querySelector('#signup form');
   const consultationForm = document.querySelector('#contacts form');
-  if (!dialog || !signupForm || !consultationForm) return;
+  const openers = document.querySelectorAll('a[aria-controls="lead-dialog"]');
+  if (!dialog || !signupForm || !consultationForm || !openers.length) return;
   const panel = dialog.querySelector('.lead-dialog__panel');
   const heading = dialog.querySelector('h2');
   const signup = signupForm.cloneNode(true);
@@ -25,7 +26,7 @@ export function initLeadDialog(lenis) {
   }
 
   let opener;
-  document.querySelectorAll('a[aria-controls="lead-dialog"]').forEach((link) => {
+  openers.forEach((link) => {
     link.addEventListener('click', (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (!forms.some(({ hash }) => hash === link.hash)) return;
@@ -40,19 +41,22 @@ export function initLeadDialog(lenis) {
         const audience = form.elements.namedItem('audience');
         if (audience) audience.value = link.dataset.audience || '';
         const direction = form.elements.namedItem('direction');
-        if (direction && link.dataset.direction && Array.from(direction.options).some(({ value }) => value === link.dataset.direction)) {
-          direction.value = link.dataset.direction;
+        if (direction) {
+          const choices = Array.from(direction.options);
+          const match = choices.find(option => option.value === link.dataset.direction)
+            ?? choices.find(option => option.value === 'Пока не знаю, помогите выбрать');
+          direction.selectedIndex = match?.index ?? 0;
         }
         const age = form.elements.namedItem('age');
         if (age) {
-          const suggested = { teens: '13–17 лет', adults: '18+' }[link.dataset.audience];
-          const match = Array.from(age.options).find((option) => option.value === suggested);
+          const suggested = { teens: ['11–17 лет', '13–17 лет'], adults: ['Взрослый', '18+'] }[link.dataset.audience];
+          const match = Array.from(age.options).find((option) => suggested?.includes(option.value));
           age.selectedIndex = match ? match.index : 0;
         }
         const status = form.querySelector('.emy-lead-status');
         if (status) status.textContent = '';
       }
-      lenis.stop();
+      pageScroll.stop();
       dialog.showModal();
       dialog.scrollTop = 0;
     });
@@ -66,7 +70,7 @@ export function initLeadDialog(lenis) {
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
-    lenis.start();
+    pageScroll.start();
     opener.focus({ preventScroll: true });
   });
 }

@@ -8,7 +8,7 @@ $positions = array( array( 38.375, 3.5625 ), array( 45.75, 7.5625 ), array( 52.8
 		<div class="rent__stack">
 			<?php foreach ( $b['halls'] as $i => $hall ) : ?>
 				<article class="hall-card" style="--x: <?php echo $positions[ $i ][0]; ?>rem; --y: <?php echo $positions[ $i ][1]; ?>rem">
-					<div class="hall-card__photo"><?php echo emy_image( $hall['image'] ); ?></div>
+					<div class="hall-card__photo"><?php echo emy_content_media( $hall ); ?></div>
 					<div class="hall-card__row">
 						<h3 class="hall-card__title"><?php echo emy_lines( $hall['title'] ); ?></h3>
 						<p class="hall-card__price"><b><?php echo esc_html( $hall['price'] ); ?></b> <span><?php echo esc_html( $hall['unit'] ); ?></span></p>

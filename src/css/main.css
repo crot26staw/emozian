@@ -136,6 +136,57 @@ h3 {
   width: 100%;
 }
 
+.gift-button {
+  position: fixed;
+  right: max(var(--gutter), env(safe-area-inset-right));
+  bottom: max(var(--gutter), env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44Px;
+  padding: 4px 20px 4px 6px;
+  border: 1px solid var(--c-gold);
+  border-radius: var(--r-btn);
+  background: var(--c-navy-900);
+  color: var(--c-cream);
+  box-shadow: 0 4px 18px rgb(6 11 35 / 25%);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.1;
+}
+
+.gift-button::before {
+  content: '';
+  width: 56px;
+  height: 48px;
+  flex: none;
+  background: url('/img/gift-box.webp') center / contain no-repeat;
+}
+
+.gift-button span {
+  max-width: min-content;
+}
+
+.gift-button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--c-blue);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gift-button {
+    transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+  }
+}
+
+@media (hover: hover) {
+  .gift-button:hover {
+    background-color: var(--c-blue);
+    color: white;
+  }
+}
+
 /* =========================================================
    Шапка
    ========================================================= */
@@ -282,7 +333,7 @@ h3 {
 .tunnel-journey.in-motion::before {
   content: '';
   display: block;
-  height: calc(100svh + var(--flight-steps) * var(--hero-step));
+  height: calc(100lvh + var(--flight-steps) * var(--hero-step));
 }
 
 .in-motion > .hero {
@@ -346,7 +397,8 @@ h3 {
 .hero__scene {
   position: sticky;
   top: 0;
-  height: 100svh;
+  /* The floor already extends behind retractable browser controls. */
+  height: 100lvh;
   overflow: hidden;
   background: var(--c-navy-900);
 }
@@ -385,7 +437,8 @@ h3 {
 
 .hero__frame {
   position: absolute;
-  top: 50%;
+  /* Keep the opening composition centred in the initially visible viewport. */
+  top: 50svh;
   left: 50%;
   width: calc(1440 * var(--hero-unit));
   height: calc(720 * var(--hero-unit));
@@ -397,7 +450,7 @@ h3 {
   inset: 0;
 }
 
-.hero__still img {
+.hero__still :is(img, video) {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -475,7 +528,7 @@ h3 {
   pointer-events: none;
 }
 
-.hero__card video {
+.hero__card :is(img, video) {
   display: block;
   width: 100%;
   height: 100%;
@@ -791,7 +844,11 @@ a.hero__card.is-front {
   transition: opacity 0.3s;
 }
 
-.social:hover {
+a.social {
+  cursor: pointer;
+}
+
+a.social:hover {
   opacity: 0.8;
 }
 
@@ -844,6 +901,11 @@ select.field__control {
   line-height: 17.5px;
   letter-spacing: -0.002em;
   cursor: pointer;
+}
+
+.checkbox a {
+  text-decoration: underline;
+  text-underline-offset: .15em;
 }
 
 .checkbox input {
@@ -984,7 +1046,7 @@ select.field__control {
   background: var(--c-muted);
 }
 
-.dir-card__photo img {
+.dir-card__photo :is(img, video) {
   width: 100%;
   height: 100%;
   border-radius: 14px;
@@ -1064,6 +1126,18 @@ select.field__control {
   margin-left: 113px;
   perspective: 2134px;
   perspective-origin: 50% 50%;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+}
+
+.carousel__stage.is-dragging,
+.carousel__stage.is-dragging .carousel__slide { cursor: grabbing; }
+
+.carousel__stage:focus-visible { outline: none; }
+.carousel__stage:focus-visible [data-pos='0'] .carousel__plate {
+  outline: 2px solid var(--c-gold);
+  outline-offset: 4px;
 }
 
 .carousel__orbit,
@@ -1080,29 +1154,65 @@ select.field__control {
   width: 394.85px;
   height: 227.39px;
   border-radius: var(--r-plate);
-  overflow: hidden;
-  background: var(--c-blue-700);
+  transform-style: preserve-3d;
   transform-origin: 50% 50%;
   /* CSS и JS используют одни координаты орбиты в пикселях макета. */
   transform: translate3d(calc(var(--slide-x) * 1px), calc(var(--slide-y) * 1px), calc(var(--slide-z) * 1px)) rotateY(var(--slide-angle));
 }
 
-/* Обводка в Figma — внутренняя, поверх фото */
-.carousel__slide::after {
-  content: '';
+.carousel__slide:not([data-pos='0']) { cursor: pointer; }
+.carousel__slide:is([data-pos='-1'], [data-pos='1']) { --face-turn: 180deg; }
+
+.carousel__plate {
+  --rim: 2.5px;
+  --thickness: 5px;
   position: absolute;
   inset: 0;
-  border: 2px solid var(--c-line);
+  display: block;
   border-radius: inherit;
+  background: linear-gradient(145deg, #c2d6e5, #52738c 23%, #172c41 56%, #718da3);
+  transform-style: preserve-3d;
+  rotate: y var(--face-turn, 0deg);
+  transform: translateZ(var(--lift, 0px)) rotateY(var(--tilt-y, 0deg)) rotateX(var(--tilt-x, 0deg));
+  transition: transform 230ms cubic-bezier(.2,.72,.24,1);
   pointer-events: none;
 }
 
-.carousel__slide img,
-.carousel__slide video {
+.carousel__plate::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #51697f, #122238 52%, #33495b);
+  transform: translateZ(calc(-1 * var(--thickness)));
+  box-shadow: 0 7px 17px -5px rgb(1 8 21 / 48%);
+}
+
+.carousel__plate img,
+.carousel__plate video,
+.carousel__plate::after {
+  position: absolute;
+  inset: var(--rim);
   display: block;
-  width: 100%;
-  height: 100%;
+  width: calc(100% - 2 * var(--rim));
+  height: calc(100% - 2 * var(--rim));
+  border-radius: calc(var(--r-plate) - var(--rim));
+  background-color: var(--c-navy-900);
   object-fit: cover;
+  transform: translateZ(1px);
+}
+
+.carousel__plate::after {
+  content: '';
+  transform: translateZ(1.5px);
+  background: radial-gradient(ellipse at center, rgb(220 238 251 / 31%), rgb(182 220 252 / 9%) 26%, transparent 52%)
+    var(--light-x, 50%) var(--light-y, 50%) / 210% 220% no-repeat;
+  opacity: var(--gloss, 0);
+  transition: opacity 220ms ease-out, background-position 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel__plate, .carousel__plate::after { transition: none; }
 }
 
 .program__defs {
@@ -1112,11 +1222,11 @@ select.field__control {
   overflow: hidden;
 }
 
-.carousel__slide--tint img {
+.carousel__slide--tint :is(img, video) {
   filter: url(#carousel-tint);
 }
 
-.carousel__slide--warm img {
+.carousel__slide--warm :is(img, video) {
   filter: url(#carousel-warm);
 }
 
@@ -1511,26 +1621,42 @@ select.field__control {
 .page-tunnel__scene {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100lvh;
+  overflow: clip;
 }
 
-.page-tunnel__scene canvas,
+.page-tunnel__scene > canvas,
 .page-tunnel__scene::before {
   position: absolute;
-  inset: 0 0 auto;
+  inset: 0;
   width: 100%;
-  height: 100dvh;
+  height: 100%;
 }
 
 .page-tunnel__scene::before {
   content: '';
-  background: url('/img/hero-bg.webp') center / cover no-repeat;
+  background: url('/img/hero-bg.webp') 50% 55% / cover no-repeat;
   transform: scale(var(--tunnel-photo-scale, 1));
-  transform-origin: 50% 48%;
+  transform-origin: 50% 55%;
 }
 
-.page-tunnel__scene canvas { visibility: hidden; }
-.page-tunnel__scene canvas.is-rendered { visibility: visible; }
+.page-tunnel__scene > canvas { visibility: hidden; }
+.page-tunnel__scene > canvas.is-rendered { visibility: visible; }
+.page-tunnel__scene:has(> canvas.is-rendered)::before { display: none; }
+
+.page-tunnel__wall {
+  z-index: 1;
+  clip-path: var(--wall-clip, inset(0));
+}
+
+.page-tunnel__wall::before,
+.page-tunnel__wall canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  transform: scale(var(--wall-texture-scale, 1));
+  transform-origin: 50% var(--wall-horizon, 48%);
+}
 
 .service {
   --service-title-line-height: 64px;
@@ -1626,10 +1752,17 @@ select.field__control {
   overflow: hidden;
 }
 
-.service-card__photo img {
+.service-card__photo img,
+.service-card__photo video,
+.service-card__photo iframe {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.service-card__photo iframe {
+  display: block;
+  border: 0;
 }
 
 .service-card__title {
@@ -1666,7 +1799,7 @@ select.field__control {
   overflow: hidden;
 }
 
-.studio-video__frame video {
+.studio-video__frame :is(img, video) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1785,7 +1918,7 @@ select.field__control {
   color: #000;
 }
 
-.review img {
+.review :is(img, video) {
   flex-shrink: 0;
   width: 42px;
   height: 42px;
@@ -1828,17 +1961,19 @@ select.field__control {
   overflow: hidden;
 }
 
-.signup__photo img {
+.signup__photo :is(img, video) {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.signup__photo picture,
-.contacts__map picture {
+.signup__desktop-media,
+.signup__photo picture {
   display: block;
   height: 100%;
 }
+
+.signup__mobile-media { display: none; }
 
 .signup__person-row {
   display: flex;
@@ -2173,7 +2308,7 @@ select.field__control {
   overflow: hidden;
 }
 
-.hall-card__photo img {
+.hall-card__photo :is(img, video) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -2290,15 +2425,10 @@ select.field__control {
 
 .contacts__map {
   display: block;
-  height: 307px;
-  border-radius: var(--r-plate);
-  overflow: hidden;
-}
-
-.contacts__map img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: 307px;
+  border: 0;
+  border-radius: var(--r-plate);
 }
 
 .contacts__metro {

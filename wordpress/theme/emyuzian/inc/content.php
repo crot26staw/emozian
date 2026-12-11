@@ -12,6 +12,10 @@ function emy_initial_content() {
 	return $content;
 }
 
+function emy_seo_defaults() {
+	return json_decode( file_get_contents( __DIR__ . '/seo-defaults.json' ), true, 512, JSON_THROW_ON_ERROR );
+}
+
 function emy_block( $block ) {
 	static $blocks = array();
 	$page_id = (int) get_option( 'page_on_front' );
@@ -31,6 +35,11 @@ function emy_block( $block ) {
 	}
 	$blocks[ $page_id ][ $block ] = $values;
 	return $values;
+}
+
+function emy_consent_page_id() {
+	$id = (int) get_option( 'emy_consent_page_id' );
+	return $id && 'publish' === get_post_status( $id ) ? $id : 0;
 }
 
 function emy_image_descriptions() {
@@ -77,6 +86,49 @@ function emy_image( $image, $attrs = array() ) {
 	return '<img src="' . esc_url( $url ) . '"' . emy_attrs( $attrs ) . '>';
 }
 
+/** Background, composition and mobile override have their own controls within a block. */
+function emy_named_media( $block, $name, $image_key ) {
+	return array(
+		'media_type' => $block[ $name . '_media_type' ] ?? 'auto',
+		'video'      => $block[ $name . '_video' ] ?? '',
+		'image'      => $block[ $image_key ] ?? '',
+	);
+}
+
+function emy_media_type( $item ) {
+	$type = $item['media_type'] ?? 'auto';
+	if ( in_array( $type, array( 'image', 'video' ), true ) ) {
+		return $type;
+	}
+	$has_video = emy_media_url( $item['video'] ?? '' ) || preg_match( '/^[A-Za-z0-9_-]{11}$/D', $item['youtube_id'] ?? '' );
+	return $has_video ? 'video' : 'image';
+}
+
+function emy_content_media( $item, $attrs = array() ) {
+	$image = $item['image'] ?? $item['poster'] ?? '';
+	if ( 'image' === emy_media_type( $item ) ) {
+		return emy_image( $image, $attrs );
+	}
+	$src = emy_media_url( $item['video'] ?? '' );
+	if ( ! $src ) {
+		$id = $item['youtube_id'] ?? '';
+		if ( ! preg_match( '/^[A-Za-z0-9_-]{11}$/D', $id ) ) {
+			return '';
+		}
+		$url = 'https://www.youtube-nocookie.com/embed/' . $id . '?playsinline=1&enablejsapi=1&controls=0&mute=1&fs=0&loop=1&playlist=' . $id . '&rel=0';
+		return '<iframe data-youtube-player src="' . esc_url( $url ) . '" title="' . esc_attr( $item['title'] ?? '' ) . '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media"></iframe>';
+	}
+	$poster = emy_media_url( $item['poster'] ?? $image );
+	$label = $attrs['alt'] ?? $item['title'] ?? $item['caption'] ?? $item['label'] ?? '';
+	// Content videos can be played manually when JavaScript is unavailable.
+	if ( 'true' !== ( $attrs['aria-hidden'] ?? '' ) && '' !== ( $attrs['alt'] ?? null ) ) {
+		$attrs['controls'] = 'controls';
+	}
+	unset( $attrs['alt'], $attrs['fetchpriority'], $attrs['loading'] );
+	$attrs += array( 'src' => $src, 'poster' => $poster ?: null, 'preload' => $poster ? 'none' : 'metadata', 'aria-label' => $label ?: null );
+	return '<video data-content-video muted loop playsinline' . emy_attrs( $attrs ) . '></video>';
+}
+
 function emy_public_url( $value ) {
 	$parts = wp_parse_url( (string) $value );
 	return ! empty( $parts['host'] ) && ( $parts['scheme'] ?? '' ) === 'https' && empty( $parts['user'] ) && empty( $parts['pass'] )
@@ -84,26 +136,26 @@ function emy_public_url( $value ) {
 }
 
 function emy_nav_target( $target ) {
-	if ( 'certificate' === $target ) {
-		$url = emy_public_url( emy_block( 'header' )['gift_url'] );
-		if ( $url ) {
-			return $url;
-		}
-		$target = '#contacts';
-	}
 	$fragment = isset( emy_anchors()[ $target ] ) ? $target : '#top';
 	return is_front_page() ? $fragment : home_url( '/' ) . $fragment;
 }
 
 function emy_nav_attrs( $target ) {
+	if ( 'certificate' === $target ) {
+		$url = emy_public_url( emy_block( 'header' )['gift_url'] );
+		if ( $url ) {
+			return 'href="' . esc_url( $url ) . '" target="_blank" rel="noopener"';
+		}
+		$target = '#contacts';
+	}
 	$url = emy_nav_target( $target );
 	return 'href="' . esc_url( $url ) . '"' . ( str_starts_with( $url, '#' ) ? ' data-scroll-to' : '' );
 }
 
 function emy_booking_attrs( $card, $kind, $audience = '' ) {
-	$url = emy_public_url( $card['booking_url'] ?? '' );
-	if ( ( $card['action'] ?? '' ) === 'online' && $url ) {
-		return 'href="' . esc_url( $url ) . '"';
+	$url = emy_public_url( emy_block( 'booking' )['booking_url'] );
+	if ( $url ) {
+		return 'href="' . esc_url( $url ) . '" target="_blank" rel="noopener"';
 	}
 	$is_hall = 'hall' === $kind;
 	$attrs = array(
@@ -121,7 +173,7 @@ function emy_social( $name ) {
 	$url = emy_public_url( emy_block( 'contacts' )[ $name . '_url' ] );
 	$icon = emy_image( 'img/icons/social-' . $name . '.svg', array( 'alt' => '' ) );
 	if ( $url ) {
-		echo '<a class="social" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $labels[ $name ] ) . '">' . $icon . '</a>';
+		echo '<a class="social" href="' . esc_url( $url ) . '" target="_blank" rel="noopener" aria-label="' . esc_attr( $labels[ $name ] ) . '">' . $icon . '</a>';
 	} else {
 		echo '<span class="social" aria-hidden="true">' . $icon . '</span>';
 	}

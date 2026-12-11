@@ -17,7 +17,7 @@ export function initTunnelJourney(journey, lastStep, measureCamera, onTravel) {
   journey.classList.add('in-motion');
 
   let height, headerHeight, teensTop, teensBottom, adultsTop, stepLength;
-  let sheetTop, adultProgress, depthAtArrival;
+  let adultProgress, depthAtArrival;
   function measure() {
     height = scene.offsetHeight;
     headerHeight = header.getBoundingClientRect().bottom;
@@ -27,17 +27,18 @@ export function initTunnelJourney(journey, lastStep, measureCamera, onTravel) {
     stepLength = (teensTop - height) / flightSteps;
     const remainingScroll = (adultsTop - headerHeight) - (teensBottom - height);
     depthAtArrival = tunnelEndDepth - remainingScroll / stepLength * bayLength / focalLength;
-    arrival.measure(scene.clientWidth, window.innerHeight, headerHeight);
+    arrival.measure(scene.clientWidth, height, headerHeight);
   }
 
   function update(trigger) {
     const scroll = trigger.scroll() - trigger.start;
-    sheetTop = adultsTop - scroll;
+    const sheetTop = adultsTop - scroll;
     // Reserve the first part of the gap for a short walk through the empty corridor.
     const gap = adultsTop - teensBottom;
     const gapProgress = clamp((scroll - teensBottom + headerHeight) / gap);
     // Hash navigation settles on a device pixel; section geometry can be fractional.
     adultProgress = sheetTop <= headerHeight + 0.5 ? 1 : clamp((gapProgress - walkShare) / (1 - walkShare));
+    adults.classList.toggle('is-approaching', adultProgress < 1);
     // Both visible stretches use the same camera distance per pixel of scroll.
     const leavingTeens = Math.max(0, Math.min(scroll, adultsTop - headerHeight) - (teensBottom - height));
     const firstFlight = Math.max(0, Math.min(scroll, teensTop - headerHeight));
@@ -61,13 +62,15 @@ export function initTunnelJourney(journey, lastStep, measureCamera, onTravel) {
   refresh();
 
   return {
-    project(view) { arrival.update(adultProgress, sheetTop, view, depthAtArrival); },
+    project(view) { arrival.update(adultProgress, view, depthAtArrival); },
     scrollForStep: step => route.start + step * stepLength,
     destroy() {
       ScrollTrigger.removeEventListener('refreshInit', arrival.clear);
       ScrollTrigger.removeEventListener('refresh', refresh);
       route.kill();
       arrival.clear();
+      adults.classList.remove('is-approaching');
+      adults.style.removeProperty('--chapter-height');
       journey.classList.remove('in-motion');
       journey.style.removeProperty('--flight-steps');
     },

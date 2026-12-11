@@ -22,7 +22,7 @@ $positions = array( 0, 20.0625, 44.3125, 11.4375, 38.5, 62.9375 );
 			<?php foreach ( array_chunk( $b['cards'], 3, true ) as $row ) : ?>
 				<div class="reviews__row">
 					<?php foreach ( $row as $i => $card ) : ?>
-						<blockquote class="review" style="--x: <?php echo $positions[ $i ]; ?>rem"><?php echo emy_image( $card['image'], array( 'alt' => '' ) ); ?><p><?php echo emy_lines( $card['text'] ); ?></p></blockquote>
+						<blockquote class="review" style="--x: <?php echo $positions[ $i ]; ?>rem"><?php echo emy_content_media( $card, array( 'alt' => '', 'aria-hidden' => 'true' ) ); ?><p><?php echo emy_lines( $card['text'] ); ?></p></blockquote>
 					<?php endforeach; ?>
 				</div>
 			<?php endforeach; ?>

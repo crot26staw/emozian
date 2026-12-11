@@ -123,17 +123,42 @@ function initTeensPhotos(row) {
   };
 }
 
+function initMobileTeensPhotos(row) {
+  const cards = [...row.querySelectorAll('.dir-card')];
+  if (cards.length < 2) return;
+  let openIndex = 0;
+
+  function update({ progress }) {
+    const index = Math.min(cards.length - 1, Math.floor(progress * cards.length));
+    if (index === openIndex) return;
+    cards[openIndex].style.setProperty('--mobile-photo-open', 0);
+    cards[index].style.setProperty('--mobile-photo-open', 1);
+    openIndex = index;
+  }
+
+  // Use the whole list as the trigger so folding a card cannot move its own threshold.
+  const route = ScrollTrigger.create({
+    trigger: row, start: 'top center', end: 'bottom center',
+    onUpdate: update, onRefresh: update,
+  });
+  update(route);
+  return () => {
+    route.kill();
+    cards.forEach(card => card.style.removeProperty('--mobile-photo-open'));
+  };
+}
+
 function initProgramOffers() {
   const cleanup = [...document.querySelectorAll('.program .offers')].map((row) => {
-    const reveal = gsap.from(row.querySelectorAll('.offer'), {
-      y: (index) => toRem(64 + index * 30),
-      rotation: (index) => 5 + index,
-      opacity: 0,
-      duration: 0.62,
-      stagger: 0.14,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity',
-      scrollTrigger: { trigger: row, start: 'top 82%', toggleActions: 'play none none reverse', invalidateOnRefresh: true },
+    const reveal = gsap.timeline({
+      scrollTrigger: { trigger: row, start: 'top 82%', toggleActions: 'play none none reverse' },
+    });
+    row.querySelectorAll('.offer').forEach((card, index) => {
+      reveal.fromTo(card,
+        { y: toRem(64 + index * 30), rotation: 5 + index, opacity: 0 },
+        { y: '0rem', rotation: 0, opacity: 1, duration: 0.62, ease: 'power3.out', immediateRender: true },
+        index * 0.14,
+      );
     });
 
     function finish() {
@@ -175,11 +200,11 @@ function initReviews() {
  *  9. 16 Аренда — карточки собираются в стопку через CSS sticky
  * 10. 01 Первый экран — пролёт по коридору с карточками и видео
  */
-export function initAnimations(lenis) {
+export function initAnimations(pageScroll) {
   initCarousels();
 
   const media = gsap.matchMedia();
-  media.add('(prefers-reduced-motion: no-preference)', () => initHeroAnimation(lenis));
+  media.add('(prefers-reduced-motion: no-preference)', () => initHeroAnimation(pageScroll));
   media.add('(prefers-reduced-motion: no-preference)', initChapterSmoke);
   media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
     const removeOfferListeners = initProgramOffers();
@@ -198,6 +223,7 @@ export function initAnimations(lenis) {
 
   const teensCards = document.querySelector('[data-teens-cards]');
   if (teensCards) {
+    media.add('(width < 900px)', () => initMobileTeensPhotos(teensCards));
     media.add('(min-width: 900px) and (any-hover: hover) and (prefers-reduced-motion: no-preference)', () => initTeensPhotos(teensCards));
   }
 }

@@ -16,14 +16,20 @@ function emy_field_label( $key ) {
 	$labels = array(
 		'studio_name' => 'Название студии для ссылки на главную', 'rating_label' => 'Подпись рейтинга',
 		'direction' => 'Направление в форме записи', 'directions' => 'Направления', 'services' => 'Услуги', 'target' => 'Куда ведёт кнопка',
-		'gift_url' => 'Ссылка на покупку сертификата для шапки и подвала', 'title' => 'Заголовок',
+		'gift_url' => 'Ссылка на покупку подарочного сертификата', 'title' => 'Заголовок',
+		'gift_button_visibility' => 'Закреплённая кнопка «Подарочный сертификат»',
 		'eyebrow' => 'Надзаголовок', 'title_first' => 'Заголовок, первая строка', 'title_last' => 'Заголовок, вторая строка',
 		'intro' => 'Описание, первая часть', 'intro_last' => 'Описание, вторая часть',
 		'background' => 'Фоновое изображение', 'still' => 'Статичная композиция', 'cards' => 'Карточки',
 		'text' => 'Текст', 'label' => 'Подпись', 'image' => 'Фотография', 'poster' => 'Обложка видео',
 		'video' => 'Видеоролик (MP4)', 'slides' => 'Кадры галереи', 'caption' => 'Подпись кадра',
+		'media_type' => 'Тип материала', 'mobile_media_type' => 'Тип материала для телефона',
+		'background_media_type' => 'Тип резервного фона', 'still_media_type' => 'Тип резервной композиции',
+		'mobile_video' => 'Видео для телефона (MP4)', 'background_video' => 'Фоновое видео (MP4)',
+		'still_video' => 'Видео композиции (MP4)',
+		'youtube_id' => 'ID ролика YouTube (в ссылке после v=)',
 		'offers' => 'Предложения', 'prices' => 'Тарифы', 'amount' => 'Стоимость', 'button' => 'Текст кнопки',
-		'action' => 'Действие кнопки', 'booking_url' => 'Публичная ссылка YCLIENTS (HTTPS)',
+		'booking_url' => 'Общая ссылка YCLIENTS для занятий и аренды',
 		'subtitle' => 'Подзаголовок', 'points' => 'Преимущества', 'rating' => 'Оценка из пяти',
 		'count' => 'Количество оценок', 'rating_url' => 'Ссылка на отзывы Яндекса', 'mobile_image' => 'Фото для телефона',
 		'name' => 'Имя', 'role' => 'Должность', 'reply' => 'Срок ответа', 'direction_label' => 'Подпись выбора направления',
@@ -47,6 +53,9 @@ function emy_field_label( $key ) {
  */
 function emy_content_field( $block, $key, $sample, $field_name ) {
 	$label = emy_field_label( $key );
+	if ( 'poster' === $key && in_array( $block, array( 'hero', 'studio' ), true ) ) {
+		$label = 'Фотография / обложка видео';
+	}
 	if ( is_array( $sample ) ) {
 		$field = Field::make( 'complex', $field_name, $label );
 		$children = array();
@@ -72,11 +81,19 @@ function emy_content_field( $block, $key, $sample, $field_name ) {
 	if ( in_array( $key, array( 'image', 'mobile_image', 'poster', 'still', 'background' ), true ) ) {
 		return Field::make( 'image', $field_name, $label )->set_value_type( 'id' );
 	}
-	if ( 'video' === $key ) {
+	if ( str_ends_with( $key, 'media_type' ) ) {
+		return Field::make( 'select', $field_name, $label )
+			->set_options( array( 'auto' => 'По загруженным файлам', 'image' => 'Фотография', 'video' => 'Видеоролик' ) )
+			->set_default_value( 'auto' )
+			->set_help_text( 'Выберите тип и файл из медиатеки. В режиме «По загруженным файлам» видео имеет приоритет перед фото.' );
+	}
+	if ( 'video' === $key || str_ends_with( $key, '_video' ) ) {
 		return Field::make( 'file', $field_name, $label )->set_type( 'video/mp4' )->set_value_type( 'id' );
 	}
-	if ( 'action' === $key ) {
-		return Field::make( 'select', $field_name, $label )->set_options( array( 'callback' => 'Обратный звонок', 'online' => 'Онлайн-запись в YCLIENTS' ) );
+	if ( 'gift_button_visibility' === $key ) {
+		return Field::make( 'select', $field_name, $label )
+			->set_options( array( 'show' => 'Показывать', 'hide' => 'Скрыть' ) )
+			->set_default_value( $sample );
 	}
 	if ( in_array( $key, array( 'target', 'rent_target' ), true ) ) {
 		$options = emy_anchors();
@@ -87,8 +104,11 @@ function emy_content_field( $block, $key, $sample, $field_name ) {
 	}
 	if ( str_ends_with( $key, '_url' ) ) {
 		$field = Field::make( 'text', $field_name, $label )->set_attribute( 'type', 'url' );
+		if ( 'gift_url' === $key ) {
+			$field->set_help_text( 'Одна HTTPS-ссылка для шапки, подвала и закреплённой кнопки. Если оставить поле пустым, кнопки ведут к контактам.' );
+		}
 		if ( 'booking_url' === $key ) {
-			$field->set_conditional_logic( array( array( 'field' => 'action', 'value' => 'online' ) ) );
+			$field->set_help_text( 'Введите полный HTTPS-адрес. Он применяется ко всем карточкам занятий и залов. Если очистить поле, эти кнопки откроют форму обратного звонка.' );
 		}
 		return $field;
 	}
@@ -108,7 +128,7 @@ add_action( 'carbon_fields_register_fields', function () {
 		return;
 	}
 	$tabs = array(
-		'header' => 'Шапка', 'hero' => 'Первый экран', 'teens' => 'Подросткам',
+		'header' => 'Шапка', 'booking' => 'Онлайн-запись', 'hero' => 'Первый экран', 'teens' => 'Подросткам',
 		'dance' => 'Танцы / подросткам', 'vocal' => 'Вокал / подросткам', 'instruments' => 'Инструменты / подросткам',
 		'adults' => 'Взрослым', 'kids' => 'Детям', 'service' => 'Сервис', 'studio' => 'Видео студии',
 		'reviews' => 'Отзывы и рейтинг', 'signup' => 'Пробное занятие', 'mentors' => 'Наставники',

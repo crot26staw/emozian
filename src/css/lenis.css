@@ -12,10 +12,11 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
-.lenis.lenis-stopped {
+.lenis.lenis-stopped,
+html:has(.lead-dialog[open]) {
   overflow: hidden;
 }
 
-.lenis.lenis-smooth iframe {
+.lenis.lenis-smooth iframe:not(.service-card__photo iframe) {
   pointer-events: none;
 }

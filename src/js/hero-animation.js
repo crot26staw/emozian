@@ -28,7 +28,7 @@ function cardPosition(layout, distance, side) {
   };
 }
 
-export function initHeroAnimation(lenis) {
+export function initHeroAnimation(pageScroll) {
   const hero = document.querySelector('.hero');
   if (!hero) return;
 
@@ -186,28 +186,43 @@ export function initHeroAnimation(lenis) {
   }
 
   function goToStep(step) {
-    lenis.scrollTo(flight.scrollForStep(step));
+    pageScroll.scrollTo(flight.scrollForStep(step));
   }
 
   // Keep vertical page scrolling native. A deliberate sideways swipe travels one bay.
   let touchStart;
   let swipeDirection = -1;
   let ignoreClickUntil = 0;
+  function cancelTouch() {
+    touchStart = null;
+    resetLook();
+  }
   journey.addEventListener('touchstart', event => {
-    touchStart = event.touches.length === 1 ? event.touches[0] : null;
+    if (event.touches.length !== 1) return cancelTouch();
+    const touch = event.touches[0];
+    touchStart = { x: touch.clientX, y: touch.clientY, axis: null };
   }, { ...options, passive: true });
   journey.addEventListener('touchmove', event => {
-    if (!running || camera.beforeTeens || !touchStart || event.touches.length !== 1) return;
-    pointer.x = Math.max(-0.5, Math.min(0.5, (event.touches[0].clientX - touchStart.clientX) / sceneWidth));
+    if (event.touches.length !== 1) return cancelTouch();
+    if (!running || !touchStart) return;
+    const dx = event.touches[0].clientX - touchStart.x;
+    const dy = event.touches[0].clientY - touchStart.y;
+    if (!touchStart.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
+      touchStart.axis = Math.abs(dx) > Math.abs(dy) * 1.5 ? 'x' : 'y';
+    }
+    if (touchStart.axis === 'x' && !camera.beforeTeens) {
+      pointer.x = Math.max(-0.5, Math.min(0.5, dx / sceneWidth));
+    }
   }, { ...options, passive: true });
-  journey.addEventListener('touchcancel', () => { touchStart = null; resetLook(); }, options);
+  journey.addEventListener('touchcancel', cancelTouch, options);
   journey.addEventListener('touchend', event => {
-    if (!camera.beforeTeens) resetLook();
-    if (!touchStart || frontIndex < 0) return;
-    const end = event.changedTouches[0];
-    const dx = end.clientX - touchStart.clientX;
-    const dy = end.clientY - touchStart.clientY;
+    const start = touchStart;
     touchStart = null;
+    if (!camera.beforeTeens) resetLook();
+    if (!running || !camera.beforeTeens || !start || start.axis === 'y' || frontIndex < 0) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.x;
+    const dy = end.clientY - start.y;
     if (Math.abs(dx) < 38 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     if (frontIndex === 0) swipeDirection = Math.sign(dx);
     const target = frontIndex + (Math.sign(dx) === swipeDirection ? 1 : -1);
@@ -225,7 +240,7 @@ export function initHeroAnimation(lenis) {
       goToStep(frontIndex + 1);
     } else if (card?.matches('a.is-front')) {
       event.preventDefault();
-      lenis.scrollTo(card.hash);
+      pageScroll.scrollTo(card.hash);
     }
   }, options);
 

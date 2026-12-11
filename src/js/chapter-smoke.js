@@ -5,9 +5,12 @@ import fragmentSource from './chapter-smoke.frag?raw';
 import smokeUrl from '../img/stage-smoke.webp';
 
 export function initChapterSmoke() {
-  const canvas = document.querySelector('#teens .chapter-smoke canvas');
-  if (!canvas) return;
-  const sheet = canvas.closest('.tunnel-sheet');
+  const cleanups = Array.from(document.querySelectorAll('.chapter-smoke canvas'), initSmokeCanvas);
+  return () => cleanups.forEach(cleanup => cleanup());
+}
+
+function initSmokeCanvas(canvas) {
+  const sheet = canvas.closest('.tunnel-sheet, .page-tunnel');
   const controls = new AbortController();
   const options = { passive: true, signal: controls.signal };
   const finePointer = window.matchMedia('(any-pointer: fine)');

@@ -20,6 +20,17 @@
 
   .header__rating { display: none; }
 
+  .gift-button {
+    gap: 4px;
+    padding: 3px 12px 3px 4px;
+    font-size: 13px;
+  }
+
+  .gift-button::before {
+    width: 40px;
+    height: 38px;
+  }
+
   .logo {
     top: 0;
     width: 134px;
@@ -209,13 +220,18 @@
   }
 
   .dir-card {
+    --mobile-photo-open: 0;
+    container-type: inline-size;
     justify-content: start;
-    gap: 12px;
+    gap: 0;
     height: auto;
     padding: 20px;
     border: 0;
   }
 
+  .teens__cards { overflow-anchor: none; }
+  .dir-card:first-child { --mobile-photo-open: 1; }
+  .dir-card__title { margin-top: 12px; }
   .dir-card.is-active { background: var(--c-blue-700); }
   .dir-card:active { background: var(--c-blue-600); }
 
@@ -232,25 +248,31 @@
     display: none;
   }
 
-  .dir-card__photo-window { display: none; }
-
-  .dir-card--default .dir-card__photo-window {
+  .dir-card__photo-window {
     display: block;
     position: relative;
-    aspect-ratio: 303 / 170;
+    visibility: visible;
+    height: calc(var(--mobile-photo-open) * 100cqi * 170 / 303);
+    margin-top: calc(var(--mobile-photo-open) * 12px);
     border-radius: 14px;
-    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dir-card__photo-window {
+      transition: height 280ms ease-in-out, margin-top 280ms ease-in-out;
+    }
   }
 
   .dir-card__photo {
-    position: static;
+    inset: 0 0 auto;
     display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: 303 / 170;
     padding: 0;
   }
 
-  .dir-card__photo img { border-radius: 0; }
+  .dir-card__photo :is(img, video) { border-radius: 0; }
 
   .program__glow { display: none; }
 
@@ -268,8 +290,6 @@
     height: 202px;
     margin-left: -350.5px;
     perspective: 1280px;
-    touch-action: pan-y pinch-zoom;
-    user-select: none;
   }
 
   .carousel__orbit {
@@ -281,12 +301,12 @@
   }
 
   .carousel__slide {
+    --r-plate: 12px;
     width: 237.18px;
     height: 136.59px;
-    border-radius: 12px;
   }
 
-  .carousel__slide::after { border-width: 1.2px; }
+  .carousel__plate { --rim: 1.6px; --thickness: 3px; }
   .carousel__slide[data-pos='0']  { --slide-x: 231.91; --slide-y: 23.21; --slide-z: 203.3; }
   .carousel__slide[data-pos='-1'] { --slide-x: 94;     --slide-y: 24.35; --slide-z: -688.99; --slide-angle: -130deg; }
   .carousel__slide[data-pos='1']  { --slide-x: 379;    --slide-y: 24.24; --slide-z: -688.99; --slide-angle: 130deg; }
@@ -474,7 +494,7 @@
   .reviews__row:last-child .review:nth-child(2) { order: 4; }
   .reviews__row:last-child .review:nth-child(3) { order: 5; }
 
-  .review img { width: 44px; height: 44px; }
+  .review :is(img, video) { width: 44px; height: 44px; }
   .review p { font-size: 16px; line-height: 19px; letter-spacing: -0.128px; white-space: normal; }
 
   .signup__panel {
@@ -490,6 +510,9 @@
   .form__title { margin: 0; }
   .form__title br { display: none; }
   .form__title span { margin-top: 4px; font-size: 12px; line-height: 15px; letter-spacing: -0.4px; }
+
+  .signup__desktop-media { display: none; }
+  .signup__mobile-media { display: block; height: 100%; }
 
   .signup__photo, .contacts__map {
     height: auto;
@@ -637,12 +660,22 @@
   .footer__logo { display: block; position: relative; top: 5px; width: min(107%, var(--page)); margin-top: 24px; }
 }
 
+@media (width <= 360px) {
+  .gift-button {
+    flex-direction: column;
+    gap: 0;
+    padding: 3px 8px 7px;
+    border-radius: 16px;
+    text-align: center;
+  }
+}
+
 @media (width < 900px) and (orientation: landscape) and (max-height: 520px) {
   .hero {
     --hero-unit: min(48vw / 375, (100svh - var(--header-h)) / 340);
     --hero-card-width: calc(216 * var(--hero-unit));
   }
-  .hero__frame { top: calc(50% + var(--header-h) / 2); left: 73%; height: calc(320 * var(--hero-unit)); }
+  .hero__frame { top: calc(50svh + var(--header-h) / 2); left: 73%; height: calc(320 * var(--hero-unit)); }
   .hero__content { inset: 50% 105% auto auto; width: min(44vw, 340px); padding: 0; transform: translateY(-50%); }
   .hero__eyebrow { font-size: 14px; }
   .hero__title { max-width: none; margin-top: 10px; font-size: 22px; }

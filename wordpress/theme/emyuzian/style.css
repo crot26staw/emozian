@@ -31,6 +31,9 @@ Text Domain: emyuzian
   padding-block: calc(var(--header-h) + 3rem) 4rem;
 }
 .emy-page article > * + * { margin-block-start: 1em; }
+.emy-page article { font-size: clamp(16px, 1.1rem, 18px); line-height: 1.6; overflow-wrap: anywhere; }
+.emy-page h1 { font-size: clamp(24px, 3.2vw, 44px); }
+.emy-page h2 { margin-block-start: 2em; font-size: clamp(18px, 2vw, 27px); }
 .emy-page li { margin-inline-start: 1.5em; list-style: disc; }
 .emy-page a { text-decoration: underline; }
 

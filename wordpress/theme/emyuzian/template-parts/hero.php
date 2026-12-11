@@ -1,11 +1,11 @@
 <?php $b = emy_block( 'hero' ); ?>
 <section class="hero" id="top" aria-labelledby="hero-title">
 	<div class="hero__scene">
-		<?php echo emy_image( $b['background'], array( 'class' => 'hero__bg', 'alt' => '', 'width' => 1920, 'height' => 1080, 'fetchpriority' => 'high', 'loading' => 'eager' ) ); ?>
+		<?php echo emy_content_media( emy_named_media( $b, 'background', 'background' ), array( 'class' => 'hero__bg', 'aria-hidden' => 'true', 'alt' => '', 'width' => 1920, 'height' => 1080, 'fetchpriority' => 'high', 'loading' => 'eager' ) ); ?>
 		<canvas class="hero__tunnel" aria-hidden="true"></canvas>
 		<div class="hero__shade" aria-hidden="true"></div>
 		<div class="hero__frame">
-			<div class="hero__still"><?php echo emy_image( $b['still'], array( 'width' => 1440, 'height' => 720 ) ); ?></div>
+			<div class="hero__still"><?php echo emy_content_media( emy_named_media( $b, 'still', 'still' ), array( 'width' => 1440, 'height' => 720 ) ); ?></div>
 			<div class="hero__content">
 				<p class="hero__eyebrow"><?php echo esc_html( $b['eyebrow'] ); ?></p>
 				<h1 class="hero__title" id="hero-title"><span class="hero__title-line1"><?php echo esc_html( $b['title_first'] ); ?></span><br><?php echo esc_html( $b['title_last'] ); ?></h1>
@@ -14,8 +14,8 @@
 			<div class="hero__stage" role="group" aria-label="Направления и выступления студии">
 				<?php foreach ( $b['cards'] as $card ) : ?>
 					<a class="hero__card" href="<?php echo esc_url( emy_nav_target( $card['target'] ) ); ?>">
-						<video <?php echo emy_attrs( array( 'src' => emy_media_url( $card['video'] ) ?: null, 'poster' => emy_media_url( $card['poster'] ) ?: null ) ); ?> width="960" height="540" muted loop playsinline preload="none" aria-hidden="true"></video>
-						<span class="hero__card-caption"><strong><?php echo esc_html( $card['title'] ); ?></strong><span><?php echo emy_lines( $card['text'] ); ?></span></span>
+						<?php echo emy_content_media( $card, array( 'width' => 960, 'height' => 540, 'alt' => '', 'aria-hidden' => 'true' ) ); ?>
+						<span class="hero__card-caption"><strong><?php echo esc_html( $card['title'] ); ?></strong><?php if ( '' !== $card['text'] ) : ?><span><?php echo emy_lines( $card['text'] ); ?></span><?php endif; ?></span>
 					</a>
 				<?php endforeach; ?>
 			</div>

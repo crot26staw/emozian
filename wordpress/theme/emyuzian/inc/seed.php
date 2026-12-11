@@ -46,6 +46,68 @@ function emy_seed_value( $value, $post_id ) {
 	return $value;
 }
 
+function emy_seed_consent( $front_id ) {
+	if ( get_option( 'emy_consent_page_id' ) ) {
+		return;
+	}
+	$slug = 'personal-data-consent';
+	$page = get_page_by_path( $slug, OBJECT, 'page' );
+	if ( $page ) {
+		$id = $page->ID;
+	} else {
+		$source = get_theme_file_path( 'assets/static/personal-data-consent.html' );
+		if ( ! is_readable( $source ) || ! preg_match( '~<article>(.*?)</article>~s', file_get_contents( $source ), $body ) ) {
+			throw new RuntimeException( 'В сборке темы отсутствует текст согласия на обработку персональных данных.' );
+		}
+		$id = wp_insert_post( wp_slash( array(
+			'post_type'    => 'page',
+			'post_status'  => 'publish',
+			'post_name'    => $slug,
+			'post_title'   => 'Согласие на обработку персональных данных',
+			'post_content' => trim( $body[1] ),
+		) ), true );
+		if ( is_wp_error( $id ) ) {
+			throw new RuntimeException( $id->get_error_message() );
+		}
+	}
+	$key = 'emy_signup_consent';
+	if ( 'Ознакомлен(а) с политикой конфиденциальности и даю согласие на обработку персональных данных' === carbon_get_post_meta( $front_id, $key ) ) {
+		carbon_set_post_meta( $front_id, $key, emy_initial_content()['signup']['consent'] );
+	}
+	update_option( 'emy_consent_page_id', $id );
+}
+
+function emy_seed_seo( $page_id ) {
+	$defaults = emy_seo_defaults();
+	$icon = (int) get_option( 'site_icon' );
+	if ( ! $icon ) {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-site-icon.php';
+		$site_icon = new WP_Site_Icon();
+		add_filter( 'intermediate_image_sizes_advanced', array( $site_icon, 'additional_sizes' ) );
+		$icon = emy_seed_attachment( 'favicon.png', 0 );
+		remove_filter( 'intermediate_image_sizes_advanced', array( $site_icon, 'additional_sizes' ) );
+		update_option( 'site_icon', $icon );
+	}
+	$image = emy_seed_attachment( 'img/teens-dance-9577.webp', $page_id );
+	$tags = array(
+		'title'              => $defaults['title'],
+		'metadesc'           => $defaults['description'],
+		'focuskw'            => $defaults['focus_keyphrase'],
+		'opengraph-image-id' => $image,
+		'opengraph-image'    => wp_get_attachment_url( $image ),
+	);
+	foreach ( $tags as $key => $value ) {
+		add_post_meta( $page_id, '_yoast_wpseo_' . $key, $value, true );
+	}
+	if ( ! WPSEO_Options::get( 'company_name' ) ) {
+		WPSEO_Options::set( 'company_name', get_bloginfo( 'name' ) );
+	}
+	if ( ! WPSEO_Options::get( 'company_logo_id' ) && ! WPSEO_Options::get( 'company_logo' ) ) {
+		WPSEO_Options::set( 'company_logo_id', $icon );
+		WPSEO_Options::set( 'company_logo', wp_get_attachment_url( $icon ) );
+	}
+}
+
 WP_CLI::add_command( 'emyuzian seed', function () {
 	global $wpdb;
 	$page_id = (int) get_option( 'page_on_front' );
@@ -89,6 +151,11 @@ WP_CLI::add_command( 'emyuzian seed', function () {
 				$completed[ $key ] = true;
 				update_post_meta( $page_id, '_emy_seeded_fields', $completed );
 			}
+		}
+		emy_seed_consent( $page_id );
+		if ( defined( 'WPSEO_VERSION' ) && ! get_post_meta( $page_id, '_emy_seeded_seo', true ) ) {
+			emy_seed_seo( $page_id );
+			update_post_meta( $page_id, '_emy_seeded_seo', 1 );
 		}
 	} catch ( Throwable $e ) {
 		$error = $e->getMessage();

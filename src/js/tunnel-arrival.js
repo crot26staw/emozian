@@ -17,6 +17,7 @@ export function createTunnelArrival(scene, sheet) {
     width = viewportWidth;
     height = viewportHeight;
     header = headerBottom;
+    chapter.style.setProperty('--chapter-height', sheet.offsetHeight + 'px');
     usingWebGL = canvas?.classList.contains('is-rendered');
     if (usingWebGL) {
       const projection = height / tunnelEndDepth;
@@ -37,19 +38,18 @@ export function createTunnelArrival(scene, sheet) {
 
   function clear() {
     if (!sheet.classList.contains('is-entering')) return;
-    scene.classList.remove('at-arrival');
     sheet.classList.remove('is-entering');
     for (const key of ['--entry-scale', '--entry-x', '--entry-y', '--entry-height', '--entry-opacity',
       '--panel-left', '--panel-right', '--panel-top', '--panel-height']) chapter.style.removeProperty(key);
   }
 
-  function update(progress, sheetTop, view, depthAtArrival) {
-    if ((progress === 0 && sheetTop >= height) || progress === 1) {
+  function update(progress, view, depthAtArrival) {
+    if (progress === 0 || progress === 1) {
       clear();
       return;
     }
-    if (height !== window.innerHeight || usingWebGL !== canvas?.classList.contains('is-rendered')) {
-      measure(scene.clientWidth, window.innerHeight, header);
+    if (usingWebGL !== canvas?.classList.contains('is-rendered')) {
+      measure(scene.clientWidth, scene.offsetHeight, header);
     }
 
     // Expand a single cross-section about the vanishing point. Each corner stays
@@ -69,14 +69,13 @@ export function createTunnelArrival(scene, sheet) {
     const style = chapter.style;
     style.setProperty('--panel-left', Math.max(0, center - halfOpening * zoom) + 'px');
     style.setProperty('--panel-right', Math.max(0, width - center - halfOpening * zoom) + 'px');
-    style.setProperty('--panel-top', (horizon - aboveHorizon * zoom - sheetTop) + 'px');
+    style.setProperty('--panel-top', (horizon - aboveHorizon * zoom) + 'px');
     style.setProperty('--panel-height', ((aboveHorizon + belowHorizon) * zoom) + 'px');
     style.setProperty('--entry-opacity', blend);
     style.setProperty('--entry-x', (center - width / 2) + 'px');
-    style.setProperty('--entry-y', (top - sheetTop) + 'px');
+    style.setProperty('--entry-y', top + 'px');
     style.setProperty('--entry-height', (height - header) + 'px');
     style.setProperty('--entry-scale', scale);
-    scene.classList.add('at-arrival');
     sheet.classList.add('is-entering');
   }
 

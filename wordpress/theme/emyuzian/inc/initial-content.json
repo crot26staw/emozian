@@ -4,64 +4,75 @@
     "rating_label": "Рейтинг в Яндекс",
     "directions": [
       {
-        "title": "подросткам",
+        "title": "Подросткам",
         "target": "#teens"
       },
       {
-        "title": "детям",
+        "title": "Детям",
         "target": "#kids"
       },
       {
-        "title": "взрослым",
+        "title": "Взрослым",
         "target": "#adults"
       }
     ],
     "services": [
       {
-        "title": "аренда залов",
+        "title": "Аренда залов",
         "target": "#rent"
       },
       {
-        "title": "подарочный сертификат",
+        "title": "Подарочный сертификат",
         "target": "certificate"
       }
     ],
-    "gift_url": ""
+    "gift_url": "",
+    "gift_button_visibility": "show"
+  },
+  "booking": {
+    "booking_url": "https://n2698014.yclients.ru"
   },
   "hero": {
     "eyebrow": "Танцы и вокал в Красногорске:",
     "title_first": "от хобби",
     "title_last": "до большой сцены",
     "intro": "С нуля и для опытных: группа",
-    "intro_last": "от 10 человек или индивидуально",
+    "intro_last": "до 10 человек или индивидуально",
+    "background_media_type": "auto",
+    "background_video": "",
     "background": "img/hero-bg.webp",
+    "still_media_type": "auto",
+    "still_video": "",
     "still": "img/hero-screens.webp",
     "cards": [
       {
-        "title": "Детям",
-        "text": "вокал\nинструменты\nтанцы",
+        "title": "Дети",
+        "text": "",
         "target": "#kids",
         "video": "video/hero-kids.mp4",
+        "media_type": "video",
         "poster": "img/hero-kids.webp"
       },
       {
-        "title": "Подросткам",
-        "text": "вокал\nинструменты\nтанцы",
+        "title": "Подростки",
+        "text": "",
         "target": "#teens",
         "video": "video/hero-teens.mp4",
+        "media_type": "video",
         "poster": "img/hero-teens.webp"
       },
       {
-        "title": "Взрослым",
-        "text": "вокал\nинструменты\nтанцы",
+        "title": "Взрослые",
+        "text": "",
         "target": "#adults",
         "video": "video/hero-adults.mp4",
+        "media_type": "video",
         "poster": "img/hero-adults.webp"
       }
     ]
   },
   "teens": {
-    "label": "подросткам",
+    "label": "Подросткам",
     "eyebrow": "Не кружок,",
     "title": "а своя тусовка",
     "text": "Подростки здесь не просто ходят на занятия, а растут в компании своих",
@@ -69,16 +80,22 @@
       {
         "title": "Танцы \nв разных стилях",
         "target": "#teens-dance",
+        "media_type": "image",
+        "video": "",
         "image": "img/hover-dance.webp"
       },
       {
         "title": "Вокал",
         "target": "#teens-vocal",
+        "media_type": "image",
+        "video": "",
         "image": "img/teen-vocal.webp"
       },
       {
         "title": "Игра \nна инструментах",
         "target": "#teens-instruments",
+        "media_type": "image",
+        "video": "",
         "image": "img/hover-instruments.webp"
       }
     ]
@@ -88,22 +105,32 @@
     "title": "Танцы в разных стилях",
     "slides": [
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-dance-9577.webp",
-        "caption": "Подростки здесь растут\nв компании своих"
+        "caption": "Выступаем на сцене в разных стилях"
       },
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-dance-3073.webp",
-        "caption": "Выезжаем на танцевальные батлы\nи проверяем себя в деле"
+        "caption": "Танцуем не только хип-хоп: есть джаз и контемпорари"
       },
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-dance-1269.webp",
         "caption": "В конце первого занятия вы уже танцуете\nсовременные связки"
       },
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-dance-0968.webp",
-        "caption": "Хип-хоп и современная хореография\nв подростковых группах"
+        "caption": "Приглашаем на мастер-классы известных танцоров"
       },
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-dance-2712.webp",
         "caption": "Выезжаем на танцевальные батлы\nи проверяем себя в деле"
       }
@@ -114,13 +141,11 @@
         "text": "Идёт добор в подростковую группу",
         "prices": [
           {
-            "label": "в группе",
+            "label": "Группа",
             "amount": "от 790 ₽"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
         "direction": "Танцы"
       },
       {
@@ -128,13 +153,11 @@
         "text": "Идёт добор в подростковую группу",
         "prices": [
           {
-            "label": "в группе",
+            "label": "Группа",
             "amount": "от 790 ₽"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
         "direction": "Танцы"
       }
     ]
@@ -144,24 +167,34 @@
     "title": "Вокал",
     "slides": [
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-vocal-9096.webp",
-        "caption": "Занимайтесь для души\nили готовьтесь к выступлениям"
+        "caption": "Подготовим к конкурсам, выступлениям и поступлению"
       },
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-vocal-3071.webp",
-        "caption": "Наставника подберём\nпод ваш голос и цель"
+        "caption": "Освоите модные фишки: хрипоту, расщепление и даже гроулинг"
       },
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-vocal-2845.webp",
         "caption": "Споёте любимую песню в микрофон\nуже на первом занятии"
       },
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-vocal-5434.webp",
-        "caption": "Пойте вместе с ровесниками\nв группе до 10 человек"
+        "caption": "Классическая основа и современные приёмы, которые нравятся молодёжи"
       },
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-vocal-3071.webp",
-        "caption": "Наставника подберём\nпод ваш голос и цель"
+        "caption": "На первом занятии поймёте, как устроен ваш голос и на что он способен"
       }
     ],
     "offers": [
@@ -170,13 +203,11 @@
         "text": "Занятия вместе с ровесниками, до 10 человек",
         "prices": [
           {
-            "label": "в группе",
+            "label": "Группа",
             "amount": "от 790 ₽"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
         "direction": "Вокал"
       },
       {
@@ -184,13 +215,11 @@
         "text": "Наставника подберём под ваш голос и цель",
         "prices": [
           {
-            "label": "в группе",
-            "amount": "от 790 ₽"
+            "label": "Индивидуально",
+            "amount": "от 2 300 ₽"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
         "direction": "Вокал"
       }
     ]
@@ -200,24 +229,34 @@
     "title": "Игра на инструментах",
     "slides": [
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-instruments-0659.webp",
-        "caption": "Гитара, фортепиано и саксофон\nна индивидуальных занятиях"
+        "caption": "Гитаристы собираются в бэнды вместе с вокалистами и играют в клубах"
       },
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-instruments-0659.webp",
-        "caption": "Начните с нуля\nили продолжите занятия с наставником"
+        "caption": "Любимая мелодия зазвучит уже на первом занятии"
       },
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-instruments-2749.webp",
         "caption": "Любимая мелодия зазвучит уже\nна первом занятии"
       },
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-instruments-2749.webp",
-        "caption": "Гитара, фортепиано и саксофон\nна индивидуальных занятиях"
+        "caption": "Наставника подберём под ваш уровень и цель"
       },
       {
+        "media_type": "image",
+        "video": "",
         "image": "img/teens-instruments-0659.webp",
-        "caption": "Начните с нуля\nили продолжите занятия с наставником"
+        "caption": "Гитаристы собираются в бэнды вместе с вокалистами и играют в клубах"
       }
     ],
     "offers": [
@@ -226,51 +265,47 @@
         "text": "Индивидуальные занятия",
         "prices": [
           {
-            "label": "индивидуально",
-            "amount": "от 2500 ₽"
+            "label": "Индивидуально",
+            "amount": "от 2 500 ₽"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
-        "direction": "Игра на инструментах"
+        "direction": "Гитара"
       },
       {
         "title": "Фортепиано",
         "text": "Индивидуальные занятия",
         "prices": [
           {
-            "label": "индивидуально",
-            "amount": "от 2300 ₽"
+            "label": "Индивидуально",
+            "amount": "от 2 300 ₽"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
-        "direction": "Игра на инструментах"
+        "direction": "Фортепиано"
       },
       {
         "title": "Саксофон",
         "text": "Индивидуальные занятия",
         "prices": [
           {
-            "label": "индивидуально",
+            "label": "Индивидуально",
             "amount": "уточняйте"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
-        "direction": "Игра на инструментах"
+        "direction": "Саксофон"
       }
     ]
   },
   "adults": {
-    "label": "взрослым",
+    "label": "Взрослым",
     "eyebrow": "Никогда не поздно:",
     "title": "для души или для сцены",
     "text": "Приходите, даже если никогда не занимались: у нас очень дружелюбное комьюнити",
+    "media_type": "auto",
     "image": "img/adult.webp",
+    "video": "video/adults-performance.mp4",
     "points": [
       {
         "title": "Наставник под вас",
@@ -291,13 +326,11 @@
         "text": "Сейчас есть места. Споёте любимую песню в микрофон уже на первом занятии",
         "prices": [
           {
-            "label": "индивидуально",
-            "amount": "от 2300 ₽"
+            "label": "Индивидуально",
+            "amount": "от 2 300 ₽"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
         "direction": "Вокал"
       },
       {
@@ -305,13 +338,11 @@
         "text": "Гитара, фортепиано, саксофон. Любимая мелодия зазвучит уже на первом занятии, позже можно играть в бэнде",
         "prices": [
           {
-            "label": "индивидуально",
-            "amount": "от 2300 ₽"
+            "label": "Индивидуально",
+            "amount": "от 2 300 ₽"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
         "direction": "Игра на инструментах"
       },
       {
@@ -319,27 +350,28 @@
         "text": "Современные связки разучите уже на первом занятии. Занимайтесь в группе или индивидуально",
         "prices": [
           {
-            "label": "в группе",
+            "label": "Группа",
             "amount": "от 790 ₽"
           },
           {
-            "label": "индивидуально",
-            "amount": "от 2700 ₽"
+            "label": "Индивидуально",
+            "amount": "от 2 700 ₽"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
         "direction": "Танцы"
       }
     ]
   },
   "kids": {
-    "label": "детям",
+    "label": "Детям",
     "title": "Танцы, вокал или всё сразу:",
     "subtitle": "занятия идут подряд, вы свободны 2 часа",
-    "text": "Приходите, даже если никогда не занимались: у нас очень дружелюбное комьюнити",
+    "text": "",
+    "media_type": "auto",
     "image": "img/kid.webp",
+    "video": "video/kids-performance.mp4",
+    "poster": "img/kids-performance-poster.webp",
     "points": [
       {
         "title": "Группы до 10 человек",
@@ -360,17 +392,15 @@
         "text": "Сначала физподготовка, потом постановка танца. Хип-хоп, эстрада, современные стили",
         "prices": [
           {
-            "label": "в группе",
+            "label": "Группа",
             "amount": "от 790 ₽"
           },
           {
-            "label": "индивидуально",
-            "amount": "от 2700 ₽"
+            "label": "Индивидуально",
+            "amount": "от 2 700 ₽"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
         "direction": "Танцы"
       },
       {
@@ -378,17 +408,15 @@
         "text": "Классическая основа и современные приёмы. Споёте любимую песню в микрофон на первом занятии",
         "prices": [
           {
-            "label": "в группе",
+            "label": "Группа",
             "amount": "от 790 ₽"
           },
           {
-            "label": "индивидуально",
-            "amount": "от 2300 ₽"
+            "label": "Индивидуально",
+            "amount": "от 2 300 ₽"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
         "direction": "Вокал"
       },
       {
@@ -396,13 +424,11 @@
         "text": "Гитара, фортепиано, саксофон. Наставника подбираем под ребёнка. Любимая мелодия зазвучит уже на первом занятии",
         "prices": [
           {
-            "label": "индивидуально",
-            "amount": "от 2300 ₽"
+            "label": "Индивидуально",
+            "amount": "от 2 300 ₽"
           }
         ],
         "button": "Записаться на пробное",
-        "action": "callback",
-        "booking_url": "",
         "direction": "Игра на инструментах"
       }
     ]
@@ -413,36 +439,50 @@
       {
         "title": "Мастер-классы звёзд",
         "text": "К нам приезжают те, кого знает вся страна: Анна Бутурлина, голос Эльзы из «Холодного сердца», Владимир Смоук и другие",
-        "image": "img/adult.webp"
+        "media_type": "video",
+        "image": "img/freestyle-smoke-bruk-up.webp",
+        "video": "video/freestyle-smoke-bruk-up.mp4",
+        "youtube_id": ""
       },
       {
         "title": "Индивидуальный подход",
         "text": "Каждый возраст занимается отдельно. Для души или для сцены: подберём наставника и нагрузку под вашу цель",
+        "media_type": "image",
+        "video": "",
         "image": ""
       },
       {
         "title": "Спокойно за ребёнка",
         "text": "Школа закрыта, ребёнок сам не выйдет. Администратор проводит его в класс и дождётся вас, если опоздаете",
+        "media_type": "image",
+        "video": "",
         "image": ""
       },
       {
         "title": "Есть где отдохнуть",
         "text": "Диваны, бесплатный кофе, раздевалки и место для рисования, пока дети занимаются",
-        "image": "img/adult.webp"
+        "media_type": "image",
+        "video": "",
+        "image": "img/service-lounge.webp"
       },
       {
         "title": "Оплата без сюрпризов",
         "text": "Платите помесячно, годовых абонементов нет. Заморозка без справок. О любых сборах скажем заранее, до оплаты",
+        "media_type": "image",
+        "video": "",
         "image": ""
       },
       {
         "title": "Онлайн-трансляция",
         "text": "Смотрите, как проходит занятие, на экране в зоне ожидания",
+        "media_type": "image",
+        "video": "",
         "image": ""
       }
     ]
   },
   "studio": {
+    "media_type": "auto",
     "video": "video/emozian-video.mp4",
     "poster": "img/studio-poster.webp",
     "label": "Студия «Эмюзиан» и занятия в залах"
@@ -456,26 +496,38 @@
     "cards": [
       {
         "text": "Я пришла для души, \nи мне здесь идеально",
+        "media_type": "image",
+        "video": "",
         "image": "img/avatar-1.webp"
       },
       {
         "text": "Мы победили \nна международном конкурсе",
+        "media_type": "image",
+        "video": "",
         "image": "img/avatar-2.webp"
       },
       {
         "text": "Пришёл в сентябре, а в декабре уже \nвышел на большую сцену",
+        "media_type": "image",
+        "video": "",
         "image": "img/avatar-3.webp"
       },
       {
         "text": "У меня расширился круг общения: \nпоявились друзья по танцам",
+        "media_type": "image",
+        "video": "",
         "image": "img/avatar-4.webp"
       },
       {
         "text": "Я стала увереннее и не боюсь \nвыходить на сцену",
+        "media_type": "image",
+        "video": "",
         "image": "img/avatar-5.webp"
       },
       {
         "text": "Я поступила в [вуз] на бюджет, \nк поступлению готовилась здесь",
+        "media_type": "image",
+        "video": "",
         "image": "img/avatar-6.webp"
       }
     ]
@@ -483,7 +535,11 @@
   "signup": {
     "title": "Запишитесь на пробное:",
     "subtitle": "подберём наставника под ваши цели",
+    "media_type": "auto",
+    "video": "",
     "image": "img/anna.webp",
+    "mobile_media_type": "auto",
+    "mobile_video": "",
     "mobile_image": "img/anna-mobile.webp",
     "name": "Анна Аветисян",
     "role": "Руководительница студии",
@@ -497,7 +553,19 @@
         "title": "Вокал"
       },
       {
-        "title": "Игра на инструментах"
+        "title": "Гитара"
+      },
+      {
+        "title": "Фортепиано"
+      },
+      {
+        "title": "Саксофон"
+      },
+      {
+        "title": "Подарочный сертификат"
+      },
+      {
+        "title": "Пока не знаю, помогите выбрать"
       }
     ],
     "age_label": "Возраст",
@@ -506,17 +574,17 @@
         "title": "До 6 лет"
       },
       {
-        "title": "7–12 лет"
+        "title": "7–10 лет"
       },
       {
-        "title": "13–17 лет"
+        "title": "11–17 лет"
       },
       {
-        "title": "18+"
+        "title": "Взрослый"
       }
     ],
     "phone_label": "Телефон",
-    "consent": "Ознакомлен(а) с политикой конфиденциальности и даю согласие на обработку персональных данных",
+    "consent": "Ознакомлен(а) с политикой конфиденциальности и даю согласие на обработку персональных данных",
     "button": "Записаться на пробное",
     "note": "Пробное занятие: стоимость уточняйте"
   },
@@ -540,38 +608,36 @@
     "halls": [
       {
         "title": "Малый вокальный",
+        "media_type": "image",
+        "video": "",
         "image": "img/hall-small.webp",
         "price": "700 ₽",
         "unit": "/ час",
-        "button": "Забронировать",
-        "action": "callback",
-        "booking_url": ""
+        "button": "Забронировать"
       },
       {
         "title": "Большой вокальный",
+        "media_type": "image",
+        "video": "",
         "image": "img/hall-big.webp",
         "price": "900 ₽",
         "unit": "/ час",
-        "button": "Забронировать",
-        "action": "callback",
-        "booking_url": ""
+        "button": "Забронировать"
       },
       {
         "title": "Танцевальный зал",
+        "media_type": "image",
+        "video": "",
         "image": "img/hall-dance.webp",
-        "price": "1000 ₽",
+        "price": "1 000 ₽",
         "unit": "/ час",
-        "button": "Забронировать",
-        "action": "callback",
-        "booking_url": ""
+        "button": "Забронировать"
       }
     ]
   },
   "contacts": {
     "title": "Запишитесь на занятия \nили получите консультацию",
-    "image": "img/map.webp",
-    "mobile_image": "img/map-mobile.webp",
-    "map_url": "",
+    "map_url": "https://yandex.ru/maps/org/emyuzian/137030744356/",
     "metro": "Метро Мякинино: 5 минут на маршрутке или 15 пешком. Бесплатная парковка",
     "address_label": "Адрес",
     "address": "Красногорск, Красногорский бульвар, 25",
@@ -579,16 +645,16 @@
     "hours": "Без выходных, с 10:00 до 21:00",
     "phone_label": "Телефон",
     "phone": "+7 (967) 223-78-99",
-    "max_url": "",
-    "telegram_url": "",
-    "whatsapp_url": ""
+    "max_url": "https://max.ru/u/f9LHodD0cOJGYUQ90bsgzQjDD4DxgjtGai99OZXktWHU1HGYxWF2r-FY_EI",
+    "telegram_url": "https://t.me/emusian",
+    "whatsapp_url": "https://wa.me/79672237899"
   },
   "consultation": {
     "title": "Не знаете, \nс чего начать?",
     "badge": "ответим за 15 минут",
     "text": "Поможем выбрать направление \nи наставника под вашу цель",
     "phone_label": "Телефон",
-    "button": "Записаться на пробное"
+    "button": "Получить консультацию"
   },
   "footer": {
     "rent_label": "Аренда залов",

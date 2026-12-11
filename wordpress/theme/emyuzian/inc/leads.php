@@ -34,7 +34,66 @@ function emy_lead_error( $message, $status ) {
     wp_die( esc_html( $message ), 'Заявка', array( 'response' => $status, 'back_link' => true ) );
 }
 
+// Keep at most ten minutes of reservations in one non-autoloaded option.
+// The database lock covers only this read/write, never an external API call.
+function emy_reserve_lead_delivery() {
+    global $wpdb;
+    $lock = 'emy_quota_' . md5( DB_NAME . ':' . $wpdb->options );
+    if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) {
+        return 1;
+    }
+    try {
+        $now = time();
+        $address = inet_pton( $_SERVER['REMOTE_ADDR'] ?? '' ) ?: '';
+        // Group IPv6 privacy addresses from the same /64 together.
+        $client = wp_hash( strlen( $address ) === 16 ? substr( $address, 0, 8 ) : $address );
+        $recent = array();
+        $client_times = array();
+        $site_times = array();
+        foreach ( get_option( 'emy_lead_reservations', array() ) as $entry ) {
+            list( $at, $source ) = $entry;
+            if ( $at <= $now - 10 * MINUTE_IN_SECONDS ) {
+                continue;
+            }
+            $recent[] = $entry;
+            if ( $source === $client ) {
+                $client_times[] = $at;
+            }
+            if ( $at > $now - MINUTE_IN_SECONDS ) {
+                $site_times[] = $at;
+            }
+        }
+        if ( count( $client_times ) >= 5 ) {
+            return $client_times[0] + 10 * MINUTE_IN_SECONDS - $now;
+        }
+        if ( count( $site_times ) >= 30 ) {
+            return $site_times[0] + MINUTE_IN_SECONDS - $now;
+        }
+        $recent[] = array( $now, $client );
+        return update_option( 'emy_lead_reservations', $recent, false ) ? 0 : 1;
+    } finally {
+        $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+    }
+}
+
 function emy_receive_lead() {
+    if ( (int) ( $_SERVER['CONTENT_LENGTH'] ?? 0 ) > 16384 || ! empty( $_FILES ) ) {
+        emy_lead_error( 'Данные формы слишком велики.', 413 );
+    }
+    foreach ( $_POST as $value ) {
+        if ( ! is_string( $value ) || strlen( $value ) > 4096 ) {
+            emy_lead_error( 'Неверный формат полей формы.', 422 );
+        }
+    }
+    $home = wp_parse_url( home_url( '/' ) );
+    $home_origin = $home['scheme'] . '://' . $home['host'];
+    if ( isset( $home['port'] ) && $home['port'] !== ( $home['scheme'] === 'https' ? 443 : 80 ) ) {
+        $home_origin .= ':' . $home['port'];
+    }
+    $origin = get_http_origin();
+    if ( $origin ? strcasecmp( $origin, $home_origin ) !== 0 : 'cross-site' === ( $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '' ) ) {
+        emy_lead_error( 'Откройте форму на сайте студии.', 403 );
+    }
     if ( ( $_SERVER['REQUEST_METHOD'] ?? '' ) !== 'POST' || ! wp_verify_nonce( emy_lead_value( 'emy_nonce' ), 'emy_lead' ) ) {
         emy_lead_error( 'Обновите страницу и отправьте форму ещё раз.', 403 );
     }
@@ -75,30 +134,33 @@ function emy_receive_lead() {
         $lines[] = 'Зал: ' . $context;
     }
     $lines[] = 'Согласие на обработку персональных данных получено.';
-    $recipient = getenv( 'EMY_LEAD_RECIPIENT' );
-    if ( ! $recipient && wp_get_environment_type() === 'local' ) {
-        $recipient = get_option( 'admin_email' );
-    }
     $dialog = emy_block( 'dialog' );
     $delivery_error = $dialog['error'] ?? 'Отправить заявку не удалось. Попробуйте ещё раз или позвоните в студию.';
-    if ( ! is_email( $recipient ?: '' ) ) {
-        emy_lead_error( $delivery_error, 503 );
-    }
-
     // Serialise identical submissions, including simultaneous clicks and HTTP retries.
     global $wpdb;
     $key = 'emy_' . substr( wp_hash( wp_json_encode( array( get_current_blog_id(), $lines ) ) ), 0, 32 );
-    $acquired = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 3)', $key ) );
+    $acquired = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $key ) );
     if ( (string) $acquired !== '1' ) {
         emy_lead_error( 'Запрос обрабатывается. Подождите немного и повторите.', 429 );
     }
     try {
-        $delivered = get_transient( $key ) || wp_mail( $recipient, 'Эмюзиан — ' . $titles[ $type ], implode( "\n", $lines ) );
-        if ( $delivered ) {
-            set_transient( $key, 1, MINUTE_IN_SECONDS );
+        $delivered = get_transient( $key );
+        $retry_after = 0;
+        if ( ! $delivered ) {
+            $retry_after = emy_reserve_lead_delivery();
+            if ( ! $retry_after ) {
+                $delivered = emy_deliver_lead( implode( "\n", $lines ) );
+                if ( $delivered ) {
+                    set_transient( $key, 1, MINUTE_IN_SECONDS );
+                }
+            }
         }
     } finally {
         $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $key ) );
+    }
+    if ( $retry_after ) {
+        header( 'Retry-After: ' . $retry_after );
+        emy_lead_error( 'Слишком много заявок. Попробуйте позже или позвоните в студию.', 429 );
     }
     if ( ! $delivered ) {
         emy_lead_error( $delivery_error, 503 );

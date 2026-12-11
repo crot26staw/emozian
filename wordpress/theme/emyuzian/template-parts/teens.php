@@ -12,7 +12,7 @@
 				<a <?php echo emy_nav_attrs( $card['target'] ); ?> class="dir-card<?php echo 1 === $i ? ' dir-card--default is-active' : ''; ?>">
 					<span class="dir-card__num">/ <?php printf( '%02d', $i + 1 ); ?></span>
 					<span class="dir-card__title"><?php echo emy_lines( $card['title'] ); ?></span>
-					<span class="dir-card__photo-window" aria-hidden="true"><span class="dir-card__photo"><?php echo emy_image( $card['image'], array( 'alt' => '' ) ); ?></span></span>
+					<span class="dir-card__photo-window" aria-hidden="true"><span class="dir-card__photo"><?php echo emy_content_media( $card, array( 'alt' => '' ) ); ?></span></span>
 				</a>
 			<?php endforeach; ?>
 		</div>
