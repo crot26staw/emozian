@@ -5,63 +5,81 @@ const clamp = value => Math.max(0, Math.min(1, value));
 const walkShare = 0.275;
 
 export function initTunnelJourney(journey, lastStep, measureCamera, onTravel) {
-  const teens = journey.querySelector('#teens');
-  const adults = journey.querySelector('#adults');
-  const adultsSheet = adults.querySelector('.tunnel-sheet');
   const scene = journey.querySelector('.hero__scene');
   const scrollHint = scene.querySelector('.hero__scroll-hint');
   const scrollProgress = scrollHint?.querySelector('.hero__scroll-progress');
   const header = document.querySelector('.header');
-  const arrival = createTunnelArrival(scene, adultsSheet);
-  // Start the full-width section just after the last card passes the camera.
+  const chapters = Array.from(journey.querySelectorAll('.tunnel-chapter'), element => {
+    const sheet = element.querySelector('.tunnel-sheet');
+    return { element, arrival: sheet.matches('.audience') ? createTunnelArrival(scene, sheet) : null };
+  });
+  // Leave the last card behind before the first panel approaches.
   const flightSteps = lastStep + 1.03;
   journey.style.setProperty('--flight-steps', flightSteps);
   journey.classList.add('in-motion');
 
-  let height, headerHeight, teensTop, teensBottom, adultsTop, stepLength;
-  let adultProgress, depthAtArrival;
+  let flightLength, stepLength, depthPerPixel;
+  let active, progress;
   function measure() {
-    height = scene.offsetHeight;
-    headerHeight = header.getBoundingClientRect().bottom;
-    teensTop = teens.offsetTop;
-    teensBottom = teensTop + teens.offsetHeight;
-    adultsTop = adults.offsetTop;
-    stepLength = (teensTop - height) / flightSteps;
-    const remainingScroll = (adultsTop - headerHeight) - (teensBottom - height);
-    depthAtArrival = tunnelEndDepth - remainingScroll / stepLength * bayLength / focalLength;
-    arrival.measure(scene.clientWidth, height, headerHeight);
+    const height = scene.offsetHeight;
+    const headerBottom = header.getBoundingClientRect().bottom;
+    const origin = journey.getBoundingClientRect().top;
+    flightLength = chapters[0].element.getBoundingClientRect().top - origin - height;
+    stepLength = flightLength / flightSteps;
+    depthPerPixel = bayLength / (stepLength * focalLength);
+
+    let previousBottom = flightLength;
+    for (const chapter of chapters) {
+      const bounds = chapter.element.getBoundingClientRect();
+      const top = bounds.top - origin;
+      // The corridor reappears as the previous section leaves the viewport.
+      const reveal = previousBottom - height;
+      chapter.start = chapter === chapters[0] ? 0 : reveal;
+      chapter.end = top - headerBottom;
+      chapter.entryLength = (top - previousBottom) * (1 - walkShare);
+      chapter.endDepth = tunnelEndDepth - (chapter.end - reveal) * depthPerPixel;
+      chapter.arrival?.measure(scene.clientWidth, height, headerBottom);
+      previousBottom = bounds.bottom - origin;
+    }
   }
 
   function update(trigger) {
     const scroll = trigger.scroll() - trigger.start;
-    const sheetTop = adultsTop - scroll;
-    // Reserve the first part of the gap for a short walk through the empty corridor.
-    const gap = adultsTop - teensBottom;
-    const gapProgress = clamp((scroll - teensBottom + headerHeight) / gap);
-    // Hash navigation settles on a device pixel; section geometry can be fractional.
-    adultProgress = sheetTop <= headerHeight + 0.5 ? 1 : clamp((gapProgress - walkShare) / (1 - walkShare));
-    adults.classList.toggle('is-approaching', adultProgress < 1);
-    // Both visible stretches use the same camera distance per pixel of scroll.
-    const leavingTeens = Math.max(0, Math.min(scroll, adultsTop - headerHeight) - (teensBottom - height));
-    const firstFlight = Math.max(0, Math.min(scroll, teensTop - headerHeight));
-    const travel = (firstFlight + leavingTeens) / stepLength;
-    const beforeTeens = scroll < teensTop - headerHeight;
-    // The same scene returns after the teens section, without the scroll hint.
-    if (scrollProgress) {
-      scrollHint.style.visibility = beforeTeens ? '' : 'hidden';
-      if (beforeTeens) scrollProgress.style.strokeDashoffset = 1 - clamp(travel / flightSteps);
+    const inHero = scroll < flightLength;
+    let distance = 0;
+    active = null;
+    progress = 0;
+
+    for (const chapter of chapters) {
+      const remaining = chapter.end - scroll;
+      // Some browsers round the scroll destination down to a whole CSS pixel.
+      const approaching = remaining > 1;
+      if (chapter.arrival) {
+        chapter.element.classList.toggle('is-approaching', approaching);
+        if (!approaching || remaining >= chapter.entryLength) chapter.arrival.clear();
+      }
+      // Only count the stretches where the tunnel is visible, in either direction.
+      distance += Math.max(0, Math.min(scroll, chapter.end) - chapter.start);
+      if (scroll < chapter.start || !approaching) continue;
+      active = chapter;
+      if (chapter.arrival) progress = clamp(1 - remaining / chapter.entryLength);
     }
-    const visible = adultProgress < 1 && (beforeTeens || leavingTeens > 0);
-    if (!visible) arrival.clear();
-    const depth = tunnelEndDepth - leavingTeens / stepLength * bayLength / focalLength;
-    onTravel(travel, visible, beforeTeens, adultProgress, depth);
+
+    if (scrollProgress) {
+      scrollHint.style.visibility = inHero ? '' : 'hidden';
+      if (inHero) scrollProgress.style.strokeDashoffset = 1 - clamp(scroll / flightLength);
+    }
+    const depth = active ? Math.min(tunnelEndDepth, active.endDepth + (active.end - scroll) * depthPerPixel) : tunnelEndDepth;
+    onTravel(distance / stepLength, !!active, inHero, progress, depth);
   }
 
-  // Measure the sticky adult intro in its normal document position.
-  ScrollTrigger.addEventListener('refreshInit', arrival.clear);
-  measure();
+  // Restore normal flow before ScrollTrigger measures either sticky intro.
+  function clearArrivals() {
+    for (const chapter of chapters) chapter.arrival?.clear();
+  }
+  ScrollTrigger.addEventListener('refreshInit', clearArrivals);
   const route = ScrollTrigger.create({
-    trigger: journey, start: 'top top', endTrigger: adults, end: 'top top',
+    trigger: journey, start: 'top top', endTrigger: chapters.at(-1).element, end: 'top top',
     onUpdate: self => { if (!ScrollTrigger.isRefreshing) update(self); },
   });
   function refresh() { measure(); measureCamera(); update(route); }
@@ -69,17 +87,19 @@ export function initTunnelJourney(journey, lastStep, measureCamera, onTravel) {
   refresh();
 
   return {
-    project(view) { arrival.update(adultProgress, view, depthAtArrival); },
+    project(view) { active?.arrival?.update(progress, view, active.endDepth); },
     scrollForStep: step => route.start + step * stepLength,
     destroy() {
-      ScrollTrigger.removeEventListener('refreshInit', arrival.clear);
+      ScrollTrigger.removeEventListener('refreshInit', clearArrivals);
       ScrollTrigger.removeEventListener('refresh', refresh);
       route.kill();
-      arrival.clear();
+      clearArrivals();
       scrollHint?.style.removeProperty('visibility');
       scrollProgress?.style.removeProperty('stroke-dashoffset');
-      adults.classList.remove('is-approaching');
-      adults.style.removeProperty('--chapter-height');
+      for (const { element } of chapters) {
+        element.classList.remove('is-approaching');
+        element.style.removeProperty('--chapter-height');
+      }
       journey.classList.remove('in-motion');
       journey.style.removeProperty('--flight-steps');
     },

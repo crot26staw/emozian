@@ -77,7 +77,7 @@ function animateHero(hero, pageScroll) {
   const lastStep = cards.length - 1;
   const controls = new AbortController();
   const options = { signal: controls.signal };
-  const camera = { step: 0, visible: true, beforeTeens: true, progress: 0, depth: tunnelEndDepth };
+  const camera = { step: 0, visible: true, inHero: true, progress: 0, depth: tunnelEndDepth };
   const view = { x: 0.5, y: tunnelHorizon, eyeX: 0, depth: tunnelEndDepth };
   let layout;
   let unit;
@@ -121,8 +121,8 @@ function animateHero(hero, pageScroll) {
     }
   }
 
-  const flight = initTunnelJourney(journey, lastStep, measure, (step, visible, beforeTeens, progress, depth) => {
-    Object.assign(camera, { step, visible, beforeTeens, progress, depth });
+  const flight = initTunnelJourney(journey, lastStep, measure, (step, visible, inHero, progress, depth) => {
+    Object.assign(camera, { step, visible, inHero, progress, depth });
     updatePlayback();
   });
 
@@ -195,12 +195,9 @@ function animateHero(hero, pageScroll) {
     tunnel?.draw(time, camera.step, view, corridorWidth, camera.progress > 0);
     flight.project(view);
     if (background && !canvas?.classList.contains('is-rendered')) {
-      if (camera.beforeTeens) {
-        background.style.transform = `scale(${1.02 + camera.step * 0.045})`;
-      } else {
-        const zoom = photoZoom * tunnelEndDepth / view.depth;
-        background.style.transform = `translate(${(view.x - 0.5) * 100}%, ${(view.y - 0.55) * 100}%) scale(${zoom})`;
-      }
+      // Align the photo's vanishing point with the panel as the last card passes.
+      const zoom = gsap.utils.interpolate(1.02 + camera.step * 0.045, photoZoom * tunnelEndDepth / view.depth, centered);
+      background.style.transform = `translate(${(view.x - 0.5) * centered * 100}%, ${(view.y - 0.55) * centered * 100}%) scale(${zoom})`;
     }
   }
 
@@ -241,7 +238,7 @@ function animateHero(hero, pageScroll) {
     if (!touchStart.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
       touchStart.axis = Math.abs(dx) > Math.abs(dy) * 1.5 ? 'x' : 'y';
     }
-    if (touchStart.axis === 'x' && !camera.beforeTeens) {
+    if (touchStart.axis === 'x' && !camera.inHero) {
       pointer.x = Math.max(-0.5, Math.min(0.5, dx / sceneWidth));
     }
   }, { ...options, passive: true });
@@ -249,8 +246,8 @@ function animateHero(hero, pageScroll) {
   journey.addEventListener('touchend', event => {
     const start = touchStart;
     touchStart = null;
-    if (!camera.beforeTeens) resetLook();
-    if (!running || !camera.beforeTeens || !start || start.axis === 'y' || frontIndex < 0) return;
+    if (!camera.inHero) resetLook();
+    if (!running || !camera.inHero || !start || start.axis === 'y' || frontIndex < 0) return;
     const end = event.changedTouches[0];
     const dx = end.clientX - start.x;
     const dy = end.clientY - start.y;

@@ -367,7 +367,7 @@ body:has(> .quick-actions > a + a) {
   isolation: isolate;
 }
 
-/* The sticky scene spans both chapters. Only its foreground scrolls past the camera. */
+/* The sticky scene spans all chapters. Only its foreground scrolls past the camera. */
 .tunnel-journey.in-motion::before {
   content: '';
   display: block;
@@ -457,6 +457,8 @@ body:has(> .quick-actions > a + a) {
   inset: 0;
   width: 100%;
   height: 100%;
+  /* Composite the whole WebGL frame so Chromium doesn't crop the opposite edge under a scrolling chapter. */
+  filter: opacity(1);
   visibility: hidden;
   pointer-events: none;
 }
@@ -1480,44 +1482,37 @@ select.field__control {
    06 / 08. Взрослым и детям (светлые блоки)
    ========================================================= */
 .audience {
-  padding: 64px 0 30px;
+  padding-bottom: 30px;
   background: var(--c-cream);
   color: var(--c-ink);
 }
 
-.audience--adults {
-  padding-top: 0;
-}
-
 .audience__intro {
-  padding-top: 64px;
+  padding-top: var(--intro-padding, 64px);
   background: var(--c-cream);
 }
 
-.audience__intro-track.has-adults-motion .audience__intro {
+.audience__intro-track.has-audience-motion .audience__intro {
   position: sticky;
   top: var(--header-h);
 }
 
-.audience__intro-track.has-adults-motion::after {
+.audience__intro-track.has-audience-motion::after {
   content: '';
   display: block;
   height: clamp(760px, 100vh, 1080px);
 }
 
 .audience--kids {
-  padding: 50px 0 150px;
+  --intro-padding: 50px;
+  padding-bottom: 150px;
 }
 
-.audience--kids:has(+ .page-tunnel > .service.has-service-motion) {
+.tunnel-journey:has(+ .page-tunnel > .service.has-service-motion) .audience--kids {
   padding-bottom: 40px;
 }
 
 .audience .section-head {
-  margin-top: 44px;
-}
-
-.audience--kids .section-head {
   margin-top: 44px;
 }
 
@@ -1540,6 +1535,7 @@ select.field__control {
 }
 
 .audience__body {
+  position: relative;
   display: grid;
   grid-template-columns: 674px 1fr;
   grid-template-rows: 455px;
@@ -1551,25 +1547,22 @@ select.field__control {
   grid-template-columns: 1fr 674px;
 }
 
-.audience--adults .audience__body {
-  position: relative;
-}
-
-.audience--adults .audience__media {
+.audience__media {
   position: absolute;
   grid-area: 1 / 1 / 2 / 2;
   inset: 0 auto auto 0;
   width: 100%;
+  height: 455px;
+  border-radius: var(--r-plate);
+  overflow: hidden;
+}
+
+.audience__body--reverse .audience__media {
+  grid-column: 2 / 3;
 }
 
 .audience--adults .points {
   grid-area: 1 / 2;
-}
-
-.audience__media {
-  height: 455px;
-  border-radius: var(--r-plate);
-  overflow: hidden;
 }
 
 .audience__media img,

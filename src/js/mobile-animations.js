@@ -30,12 +30,13 @@ export function initMobileAnimations() {
     reveal(icon, { y: toRem(10), rotation: -8, opacity: 0.35 });
   }
 
-  const portrait = document.querySelector('.audience--adults .audience__media');
-  gsap.fromTo(portrait, { clipPath: 'inset(9% 24% 0% round 1rem)' }, {
-    clipPath: 'inset(0% 0% 0% round 1rem)',
-    ease: 'power1.inOut',
-    scrollTrigger: { trigger: portrait, start: 'top 94%', end: 'center 52%', scrub: 0.25 },
-  });
+  for (const portrait of document.querySelectorAll('.audience__media')) {
+    gsap.fromTo(portrait, { clipPath: 'inset(9% 24% 0% round 1rem)' }, {
+      clipPath: 'inset(0% 0% 0% round 1rem)',
+      ease: 'power1.inOut',
+      scrollTrigger: { trigger: portrait, start: 'top 94%', end: 'center 52%', scrub: 0.25 },
+    });
+  }
 
   const scene = document.querySelector('.service__scene');
   const cover = scene.querySelector('.service__cover');

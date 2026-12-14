@@ -46,35 +46,55 @@ function emy_seed_value( $value, $post_id ) {
 	return $value;
 }
 
+function emy_insert_document( $slug, $title, $links = array() ) {
+	$source = get_theme_file_path( 'assets/static/' . $slug . '.html' );
+	if ( ! is_readable( $source ) || ! preg_match( '~<article>(.*?)</article>~s', file_get_contents( $source ), $body ) ) {
+		throw new RuntimeException( 'В сборке темы отсутствует текст документа «' . $title . '».' );
+	}
+	$id = wp_insert_post( wp_slash( array(
+		'post_type'    => 'page',
+		'post_status'  => 'publish',
+		'post_name'    => $slug,
+		'post_title'   => $title,
+		'post_content' => strtr( trim( $body[1] ), $links ),
+	) ), true );
+	if ( is_wp_error( $id ) ) {
+		throw new RuntimeException( $id->get_error_message() );
+	}
+	return $id;
+}
+
 function emy_seed_consent( $front_id ) {
 	if ( get_option( 'emy_consent_page_id' ) ) {
 		return;
 	}
 	$slug = 'personal-data-consent';
 	$page = get_page_by_path( $slug, OBJECT, 'page' );
-	if ( $page ) {
-		$id = $page->ID;
-	} else {
-		$source = get_theme_file_path( 'assets/static/personal-data-consent.html' );
-		if ( ! is_readable( $source ) || ! preg_match( '~<article>(.*?)</article>~s', file_get_contents( $source ), $body ) ) {
-			throw new RuntimeException( 'В сборке темы отсутствует текст согласия на обработку персональных данных.' );
-		}
-		$id = wp_insert_post( wp_slash( array(
-			'post_type'    => 'page',
-			'post_status'  => 'publish',
-			'post_name'    => $slug,
-			'post_title'   => 'Согласие на обработку персональных данных',
-			'post_content' => trim( $body[1] ),
-		) ), true );
-		if ( is_wp_error( $id ) ) {
-			throw new RuntimeException( $id->get_error_message() );
-		}
-	}
+	$id = $page ? $page->ID : emy_insert_document( $slug, 'Согласие на обработку персональных данных' );
 	$key = 'emy_signup_consent';
 	if ( 'Ознакомлен(а) с политикой конфиденциальности и даю согласие на обработку персональных данных' === carbon_get_post_meta( $front_id, $key ) ) {
 		carbon_set_post_meta( $front_id, $key, emy_initial_content()['signup']['consent'] );
 	}
 	update_option( 'emy_consent_page_id', $id );
+}
+
+function emy_seed_privacy_policy() {
+	// Keep the administrator's choice and edits on subsequent imports.
+	if ( get_privacy_policy_url() ) {
+		return;
+	}
+	$consent_id = emy_consent_page_id();
+	if ( ! $consent_id ) {
+		throw new RuntimeException( 'Сначала опубликуйте страницу согласия на обработку персональных данных.' );
+	}
+	$slug = 'privacy-policy';
+	$page = get_page_by_path( $slug, OBJECT, 'page' );
+	$id = $page && 'publish' === $page->post_status ? $page->ID : emy_insert_document(
+		$slug,
+		'Политика конфиденциальности',
+		array( './personal-data-consent.html' => esc_url( get_permalink( $consent_id ) ) )
+	);
+	update_option( 'wp_page_for_privacy_policy', $id );
 }
 
 function emy_seed_seo( $page_id ) {
@@ -153,6 +173,7 @@ WP_CLI::add_command( 'emyuzian seed', function () {
 			}
 		}
 		emy_seed_consent( $page_id );
+		emy_seed_privacy_policy();
 		if ( defined( 'WPSEO_VERSION' ) && ! get_post_meta( $page_id, '_emy_seeded_seo', true ) ) {
 			emy_seed_seo( $page_id );
 			update_post_meta( $page_id, '_emy_seeded_seo', 1 );

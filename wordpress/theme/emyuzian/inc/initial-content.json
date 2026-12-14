@@ -4,16 +4,16 @@
     "rating_label": "Рейтинг в Яндекс",
     "directions": [
       {
+        "title": "Взрослым",
+        "target": "#adults"
+      },
+      {
         "title": "Подросткам",
         "target": "#teens"
       },
       {
         "title": "Детям",
         "target": "#kids"
-      },
-      {
-        "title": "Взрослым",
-        "target": "#adults"
       }
     ],
     "services": [

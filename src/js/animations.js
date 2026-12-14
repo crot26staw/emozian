@@ -1,7 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { initAdultsAnimation } from './adults-animation.js';
-import { initKidsPoints } from './audience-points.js';
+import { initAudienceAnimations } from './audience-animation.js';
 import { initCarousels } from './carousels.js';
 import { initChapterSmoke } from './chapter-smoke.js';
 import { initHeroAnimation } from './hero-animation.js';
@@ -192,8 +191,7 @@ function initReviews() {
  *  1. 02 Подросткам — фото едет за курсором по карточкам
  *  2. 03–05 Карусели — перелистывание по кругу + наведение на карточки
  *  3. 03–05 Карточки — появление снизу под углом
- *  4. 06 Взрослым — смена цвета блока, видео растёт, пункты поднимаются
- *  5. 08 Детям — появление пунктов
+ *  4–5. 06 Взрослым и 08 Детям — видео растёт, пункты поднимаются
  *  6. 09 Сервис — смена цвета наклонной линией, карточки поверх заголовка
  *  7. 13 Отзывы — два ряда выезжают с противоположных сторон
  *  8. 15 Наставники — CSS-подсветка карточки и проявление иконки при наведении
@@ -208,14 +206,13 @@ export function initAnimations(pageScroll) {
     initHeroAnimation(pageScroll, conditions.reduced));
   media.add('(prefers-reduced-motion: no-preference)', initChapterSmoke);
   media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+    const resetAudiences = initAudienceAnimations();
     const removeOfferListeners = initProgramOffers();
-    const resetAdults = initAdultsAnimation();
     const resetService = initServiceAnimation();
-    initKidsPoints();
     initReviews();
     return () => {
       removeOfferListeners();
-      resetAdults?.();
+      resetAudiences();
       resetService?.();
     };
   });

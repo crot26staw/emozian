@@ -2,17 +2,19 @@
 <main>
 	<div class="tunnel-journey">
 		<?php get_template_part( 'template-parts/hero' ); ?>
+		<div class="tunnel-chapter" id="adults">
+			<?php get_template_part( 'template-parts/audience', null, array( 'block' => 'adults' ) ); ?>
+		</div>
 		<div class="tunnel-chapter" id="teens">
 			<div class="tunnel-sheet">
 				<div class="chapter-smoke" aria-hidden="true"><canvas></canvas></div>
 				<?php get_template_part( 'template-parts/teens', null, emy_block( 'teens' ) ); ?>
 			</div>
 		</div>
-		<div class="tunnel-chapter" id="adults">
-			<?php get_template_part( 'template-parts/audience', null, array( 'block' => 'adults' ) ); ?>
+		<div class="tunnel-chapter" id="kids">
+			<?php get_template_part( 'template-parts/audience', null, array( 'block' => 'kids' ) ); ?>
 		</div>
 	</div>
-	<?php get_template_part( 'template-parts/audience', null, array( 'block' => 'kids' ) ); ?>
 	<div class="page-tunnel">
 		<div class="page-tunnel__backdrop" aria-hidden="true">
 			<div class="page-tunnel__scene">

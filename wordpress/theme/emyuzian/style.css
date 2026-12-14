@@ -1,7 +1,7 @@
 /*
 Theme Name: Эмюзиан
 Description: Сайт студии танцев и вокала в Красногорске.
-Version: 1.0.0
+Version: 1.0.1
 Requires at least: 6.5
 Requires PHP: 8.1
 Text Domain: emyuzian
@@ -11,7 +11,12 @@ Text Domain: emyuzian
   top: var(--wp-admin--admin-bar--height, 32px);
 }
 
-.admin-bar .header__menus[popover] {
+html:has(body.admin-bar) {
+  scroll-padding-top: calc(var(--wp-admin--admin-bar--height, 32px) + var(--header-h));
+}
+
+.admin-bar .header__menus[popover],
+.admin-bar .has-audience-motion .audience__intro {
   top: calc(var(--wp-admin--admin-bar--height, 32px) + var(--header-h));
 }
 
@@ -36,3 +41,42 @@ Text Domain: emyuzian
 .emy-page h2 { margin-block-start: 2em; font-size: clamp(18px, 2vw, 27px); }
 .emy-page li { margin-inline-start: 1.5em; list-style: disc; }
 .emy-page a { text-decoration: underline; }
+
+.privacy-policy .emy-page {
+  max-width: 54rem;
+  font-weight: 400;
+}
+.privacy-policy .emy-page h1 {
+  font-size: clamp(20px, 5.2vw, 40px);
+  letter-spacing: -.04em;
+  text-transform: none;
+}
+.privacy-policy .emy-page h2 {
+  scroll-margin-top: 1em;
+  text-transform: none;
+  letter-spacing: -.025em;
+}
+.privacy-policy .emy-page h3 {
+  margin-block-start: 1.6em;
+  font: 600 1.15em/1.35 var(--f-text);
+  text-transform: none;
+}
+.privacy-policy .emy-page a {
+  color: var(--c-gold);
+  text-underline-offset: .2em;
+}
+.policy-date { font-size: .9em; color: var(--c-muted); }
+.policy-links { display: flex; flex-wrap: wrap; gap: .5em 1.5em; }
+
+/* Keep the text unobstructed when the fixed buttons would overlap the article. */
+@media (max-width: 1350px) {
+  .privacy-policy .quick-actions {
+    position: static;
+    margin: 0 auto var(--actions-bottom);
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+  }
+  body.privacy-policy .footer { padding-bottom: var(--gutter); }
+}

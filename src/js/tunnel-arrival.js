@@ -17,7 +17,7 @@ export function createTunnelArrival(scene, sheet) {
     width = viewportWidth;
     height = viewportHeight;
     header = headerBottom;
-    chapter.style.setProperty('--chapter-height', sheet.offsetHeight + 'px');
+    chapter.style.setProperty('--chapter-height', chapter.getBoundingClientRect().height + 'px');
     usingWebGL = canvas?.classList.contains('is-rendered');
     if (usingWebGL) {
       const projection = height / tunnelEndDepth;

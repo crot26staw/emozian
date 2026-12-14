@@ -3,18 +3,18 @@
   transform-origin: 50% 55%;
 }
 
-#adults.is-approaching {
+.tunnel-chapter.is-approaching {
   opacity: var(--entry-opacity, 0);
   pointer-events: none;
   touch-action: pan-y pinch-zoom;
 }
 
-#adults:has(> .is-entering) {
+.tunnel-chapter:has(> .is-entering) {
   /* Keep the anchor and following sections in document flow during projection. */
   height: var(--chapter-height);
 }
 
-#adults:has(> .is-entering)::before {
+.tunnel-chapter:has(> .is-entering)::before {
   content: '';
   position: fixed;
   inset: var(--panel-top) var(--panel-right) auto var(--panel-left);
@@ -23,7 +23,7 @@
   pointer-events: none;
 }
 
-#adults > .tunnel-sheet.is-entering {
+.tunnel-chapter > .tunnel-sheet.is-entering {
   position: fixed;
   inset: 0 0 auto;
   transform-origin: 50% 0;
@@ -32,6 +32,6 @@
   pointer-events: none;
 }
 
-#adults > .is-entering .audience__intro {
+.tunnel-chapter > .tunnel-sheet.is-entering .audience__intro {
   position: static;
 }
