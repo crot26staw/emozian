@@ -5,12 +5,7 @@
 		<div class="tunnel-chapter" id="teens">
 			<div class="tunnel-sheet">
 				<div class="chapter-smoke" aria-hidden="true"><canvas></canvas></div>
-				<?php
-				get_template_part( 'template-parts/teens' );
-				foreach ( array( 'dance', 'vocal', 'instruments' ) as $program ) {
-					get_template_part( 'template-parts/program', null, array( 'block' => $program ) );
-				}
-				?>
+				<?php get_template_part( 'template-parts/teens', null, emy_block( 'teens' ) ); ?>
 			</div>
 		</div>
 		<div class="tunnel-chapter" id="adults">

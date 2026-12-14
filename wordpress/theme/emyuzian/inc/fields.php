@@ -29,7 +29,7 @@ function emy_field_label( $key ) {
 		'still_video' => 'Видео композиции (MP4)',
 		'youtube_id' => 'ID ролика YouTube (в ссылке после v=)',
 		'offers' => 'Предложения', 'prices' => 'Тарифы', 'amount' => 'Стоимость', 'button' => 'Текст кнопки',
-		'booking_url' => 'Общая ссылка YCLIENTS для занятий и аренды',
+		'booking_url' => 'Ссылка YCLIENTS для закреплённой кнопки «Онлайн-запись»',
 		'subtitle' => 'Подзаголовок', 'points' => 'Преимущества', 'rating' => 'Оценка из пяти',
 		'count' => 'Количество оценок', 'rating_url' => 'Ссылка на отзывы Яндекса', 'mobile_image' => 'Фото для телефона',
 		'name' => 'Имя', 'role' => 'Должность', 'reply' => 'Срок ответа', 'direction_label' => 'Подпись выбора направления',
@@ -41,7 +41,8 @@ function emy_field_label( $key ) {
 		'whatsapp_url' => 'Ссылка WhatsApp', 'badge' => 'Плашка со сроком ответа', 'rent_label' => 'Подпись ссылки на аренду',
 		'rent_target' => 'Ссылка на аренду', 'gift_label' => 'Подпись ссылки на сертификат',
 		'privacy_label' => 'Подпись ссылки на политику', 'credit' => 'Подпись разработчика',
-		'trial_title' => 'Заголовок записи на пробное', 'booking_title' => 'Заголовок аренды', 'booking_submit' => 'Кнопка аренды',
+		'trial_title' => 'Заголовок записи на пробное', 'trial_submit' => 'Кнопка записи на пробное',
+		'booking_title' => 'Заголовок аренды', 'booking_submit' => 'Кнопка аренды', 'name_label' => 'Подпись поля имени',
 		'close_label' => 'Подпись кнопки закрытия', 'success' => 'Сообщение об успехе', 'error' => 'Сообщение при ошибке',
 	);
 	return $labels[ $key ];
@@ -76,6 +77,15 @@ function emy_content_field( $block, $key, $sample, $field_name ) {
 		if ( 'slides' === $key ) {
 			$field->set_help_text( 'Пять кадров слева направо. При открытии страницы виден третий, центральный кадр.' );
 		}
+		if ( 'hero' === $block && 'cards' === $key ) {
+			$field->set_label( 'Порядок карточек' )
+				->set_classes( 'emy-card-order' )
+				->set_help_text( 'Перетащите строки за названия и нажмите «Обновить». Первая карточка будет на переднем плане. Остальные появятся по очереди при прокрутке. Видео, обложка, подпись и ссылка перемещаются вместе с карточкой.' );
+		} elseif ( 'teens' === $block && 'cards' === $key ) {
+			$field->set_label( 'Порядок блоков' )
+				->set_classes( 'emy-card-order' )
+				->set_help_text( 'Перетащите строки за названия и нажмите «Обновить». Вместе с карточками переместятся большие блоки с галереями, ценами и кнопками записи. Нумерация обновится автоматически.' );
+		}
 		return $field;
 	}
 	if ( in_array( $key, array( 'image', 'mobile_image', 'poster', 'still', 'background' ), true ) ) {
@@ -102,13 +112,17 @@ function emy_content_field( $block, $key, $sample, $field_name ) {
 		}
 		return Field::make( 'select', $field_name, $label )->set_options( $options );
 	}
+	if ( 'label' === $key && in_array( $block, array( 'dance', 'vocal', 'instruments' ), true ) ) {
+		return Field::make( 'text', $field_name, $label )
+			->set_help_text( 'Номер в конце подписи «подросткам / 01» на сайте зависит от порядка блоков во вкладке «Подросткам».' );
+	}
 	if ( str_ends_with( $key, '_url' ) ) {
 		$field = Field::make( 'text', $field_name, $label )->set_attribute( 'type', 'url' );
 		if ( 'gift_url' === $key ) {
-			$field->set_help_text( 'Одна HTTPS-ссылка для шапки, подвала и закреплённой кнопки. Если оставить поле пустым, кнопки ведут к контактам.' );
+			$field->set_help_text( 'Укажите HTTPS-ссылку на витрину для подвала и закреплённой кнопки. Если оставить поле пустым, обе ссылки ведут к контактам.' );
 		}
 		if ( 'booking_url' === $key ) {
-			$field->set_help_text( 'Введите полный HTTPS-адрес. Он применяется ко всем карточкам занятий и залов. Если очистить поле, эти кнопки откроют форму обратного звонка.' );
+			$field->set_help_text( 'Введите полный HTTPS-адрес формы онлайн-записи. Очистите поле, чтобы скрыть закреплённую кнопку. Кнопки в карточках занятий и залов открывают форму заявки на сайте.' );
 		}
 		return $field;
 	}
@@ -119,8 +133,26 @@ function emy_content_field( $block, $key, $sample, $field_name ) {
 	if ( in_array( $key, array( 'title', 'subtitle', 'caption', 'text', 'reply', 'consent', 'intro', 'note', 'metro' ), true ) ) {
 		return Field::make( 'textarea', $field_name, $label )->set_rows( 2 );
 	}
-	return Field::make( 'text', $field_name, $label );
+	$field = Field::make( 'text', $field_name, $label );
+	if ( 'dialog' === $block ) {
+		$field->set_default_value( $sample );
+	}
+	return $field;
 }
+
+// Both lists have three fixed slots. Keep the edit toggle and show a grip for sorting.
+add_action( 'admin_print_styles-post.php', static function () {
+	wp_add_inline_style( 'common', '
+		.emy-card-order .cf-complex__group-action:has(.dashicons-trash) { display: none; }
+		.emy-card-order .cf-complex__group-title::before {
+			content: "";
+			width: 12px;
+			height: 18px;
+			margin-right: 10px;
+			background: radial-gradient(circle, #646970 1.4px, transparent 1.6px) 0 0 / 6px 6px;
+		}
+	' );
+} );
 
 add_action( 'carbon_fields_register_fields', function () {
 	$page_id = (int) get_option( 'page_on_front' );
@@ -139,7 +171,11 @@ add_action( 'carbon_fields_register_fields', function () {
 	$initial = emy_initial_content();
 	foreach ( $tabs as $block => $tab ) {
 		$fields = array();
-		foreach ( $initial[ $block ] as $key => $sample ) {
+		$values = $initial[ $block ];
+		if ( in_array( $block, array( 'hero', 'teens' ), true ) ) {
+			$values = array( 'cards' => $values['cards'] ) + $values;
+		}
+		foreach ( $values as $key => $sample ) {
 			$fields[] = emy_content_field( $block, $key, $sample, "emy_{$block}_{$key}" );
 		}
 		$container->add_tab( $tab, $fields );

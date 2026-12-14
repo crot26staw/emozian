@@ -5,6 +5,9 @@
     --gutter: 16px;
     --c-muted: #bdcdf2;
     --header-h: 55px;
+    --actions-height: 46px;
+    --actions-width: 150px;
+    --actions-gap: 8px;
     --r-card: 20px;
     --mobile-gap: 24px;
     --mobile-heading: clamp(23px, 7vw, 26px);
@@ -20,11 +23,29 @@
 
   .header__rating { display: none; }
 
-  .gift-button {
+  .header__socials {
+    display: flex;
+    margin-left: auto;
+  }
+
+  .header__socials a {
+    width: 44px;
+    height: 44px;
+    padding: 4px;
+  }
+
+  .header__socials span { display: none; }
+
+  .quick-actions { width: var(--actions-width); }
+
+  .quick-actions a {
     gap: 4px;
-    padding: 3px 12px 3px 4px;
     font-size: 13px;
   }
+
+  .booking-button { padding: 3px 12px; }
+  .booking-button::before { width: 21px; height: 21px; }
+  .gift-button { padding: 3px 12px 3px 4px; }
 
   .gift-button::before {
     width: 40px;
@@ -137,6 +158,16 @@
 
   .hero__still { display: none; }
 
+  .hero__scroll-hint {
+    --hint-bottom: max(11svh, var(--actions-bottom) + var(--actions-height) + 10px);
+    left: min(50%, 100% - var(--gutter) - var(--actions-width) - 30px);
+    width: 40px;
+  }
+
+  .hero__motion-toggle {
+    max-width: calc(100% - 2 * var(--gutter) - var(--actions-width) - 8px);
+  }
+
   .hero__card-caption {
     gap: 0.5em;
     padding: 0.65em;
@@ -149,7 +180,7 @@
   .hero:not(.has-hero-motion) .hero__stage {
     display: flex;
     justify-content: start;
-    inset: auto 0 calc(75 * var(--hero-unit));
+    inset: auto 0 max(75 * var(--hero-unit), 50% - 50svh + var(--actions-space));
     gap: var(--gutter);
     padding: 8px var(--gutter);
     overflow-x: auto;
@@ -566,8 +597,6 @@
   .form__submit { flex-direction: column; gap: 20px; }
   .form__note { width: auto; margin: 0; line-height: 17px; }
 
-  .lead-dialog__form .form__row { grid-template-columns: minmax(0, 1fr); }
-
   .mentors__title { text-align: left; }
 
   .mentor-card {
@@ -652,35 +681,41 @@
   .cta__form { grid-template-areas: "phone" "consent" "submit"; }
   .field--sm { width: 100%; }
 
-  .footer { height: auto; margin-top: 20px; overflow: hidden; }
-  .footer__inner { flex-direction: column; align-items: flex-start; gap: 16px; padding-top: 0; }
+  .footer { padding-block: var(--mobile-gap); row-gap: var(--mobile-gap); }
+  .footer__inner { flex-direction: column; align-items: flex-start; gap: 16px; }
   .footer__nav-link { display: inline-block; font-size: 14px; line-height: 17px; }
   .footer__link { line-height: 16px; }
-  .footer__logo { display: block; position: relative; top: 5px; width: min(107%, var(--page)); margin-top: 24px; }
+  .footer__logo { grid-row: 2; width: calc(var(--page) - 2 * var(--gutter)); }
 }
 
 @media (width <= 360px) {
-  .gift-button {
-    flex-direction: column;
-    gap: 0;
-    padding: 3px 8px 7px;
-    border-radius: 16px;
-    text-align: center;
-  }
+  :root { --actions-width: 135px; --actions-gap: 6px; }
+  .quick-actions a { font-size: 12px; }
+  .booking-button { padding-inline: 8px; }
+  .gift-button { padding-right: 8px; }
+  .gift-button::before { width: 34px; }
 }
 
 @media (width < 900px) and (orientation: landscape) and (max-height: 520px) {
   .hero {
-    --hero-unit: min(48vw / 375, (100svh - var(--header-h)) / 340);
+    --hero-unit: min(48vw / 375, max(0.4px, (100svh - var(--header-h) - var(--actions-space)) / 286));
     --hero-card-width: calc(216 * var(--hero-unit));
   }
   .hero__frame { top: calc(50svh + var(--header-h) / 2); left: 73%; height: calc(320 * var(--hero-unit)); }
-  .hero__content { inset: 50% 105% auto auto; width: min(44vw, 340px); padding: 0; transform: translateY(-50%); }
+  .hero__content { inset: 50% auto auto calc(50% - 48vw); width: min(44vw, 340px); padding: 0; transform: translate(-50%, -50%); }
   .hero__eyebrow { font-size: 14px; }
   .hero__title { max-width: none; margin-top: 10px; font-size: 22px; }
   .hero__text { margin-top: 10px; font-size: 14px; }
-  .has-hero-motion .hero__stage { inset-block: calc(-118 * var(--hero-unit)) calc(118 * var(--hero-unit)); }
-  .hero:not(.has-hero-motion) .hero__stage { bottom: calc(48 * var(--hero-unit)); }
+  .hero__scroll-hint { --hint-bottom: max(3svh, env(safe-area-inset-bottom)); }
+  .has-hero-motion .hero__stage {
+    --lift: calc(62 * var(--hero-unit) + var(--actions-space) / 2);
+    inset-block: calc(-1 * var(--lift)) var(--lift);
+  }
+  .hero:not(.has-hero-motion) .hero__stage { bottom: calc(50% - (100svh - var(--header-h)) / 2 + var(--actions-space)); }
+}
+
+@media (width <= 720px) and (orientation: landscape) and (max-height: 520px) {
+  .hero__scroll-hint { left: 25%; }
 }
 
 @media (width < 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {

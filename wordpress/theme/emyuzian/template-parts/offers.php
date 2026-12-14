@@ -16,7 +16,7 @@ $light = in_array( $block, array( 'kids', 'adults' ), true );
 				<?php endforeach; ?>
 				<?php if ( $light ) : ?></div><?php endif; ?>
 			</div>
-			<a <?php echo emy_booking_attrs( $offer, 'program', $light ? $block : 'teens' ); ?> data-direction="<?php echo esc_attr( $offer['direction'] ?? '' ); ?>" class="btn btn--<?php echo $light ? 'blue' : 'white'; ?>"><?php echo esc_html( $offer['button'] ); ?></a>
+			<a <?php echo emy_booking_attrs( $offer, 'program', $light ? $block : 'teens' ); ?> class="btn btn--<?php echo $light ? 'blue' : 'white'; ?>"><?php echo esc_html( $offer['button'] ); ?></a>
 		</article>
 	<?php endforeach; ?>
 </div>

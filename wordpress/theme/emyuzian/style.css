@@ -36,16 +36,3 @@ Text Domain: emyuzian
 .emy-page h2 { margin-block-start: 2em; font-size: clamp(18px, 2vw, 27px); }
 .emy-page li { margin-inline-start: 1.5em; list-style: disc; }
 .emy-page a { text-decoration: underline; }
-
-@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
-  .rent__inner {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: start;
-    gap: 2rem;
-    height: auto;
-    padding-block: 4rem;
-  }
-  .rent__text, .rent__stack .hall-card { position: static; }
-  .rent__stack { display: grid; gap: 1.5rem; }
-}

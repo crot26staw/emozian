@@ -20,5 +20,11 @@
 				<?php endforeach; ?>
 			</div>
 		</div>
+		<svg class="hero__scroll-hint" viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true">
+			<circle cx="20" cy="20" r="18.5" stroke-opacity=".65" />
+			<circle class="hero__scroll-progress" cx="20" cy="20" r="18.5" pathLength="1" transform="rotate(-90 20 20)" />
+			<circle cx="20" cy="20" r="4" fill="currentColor" fill-opacity=".4" stroke-opacity=".7" />
+			<path d="M15 13l5-4 5 4M15 27l5 4 5-4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+		</svg>
 	</div>
 </section>

@@ -9,6 +9,8 @@ export function initTunnelJourney(journey, lastStep, measureCamera, onTravel) {
   const adults = journey.querySelector('#adults');
   const adultsSheet = adults.querySelector('.tunnel-sheet');
   const scene = journey.querySelector('.hero__scene');
+  const scrollHint = scene.querySelector('.hero__scroll-hint');
+  const scrollProgress = scrollHint?.querySelector('.hero__scroll-progress');
   const header = document.querySelector('.header');
   const arrival = createTunnelArrival(scene, adultsSheet);
   // Start the full-width section just after the last card passes the camera.
@@ -44,6 +46,11 @@ export function initTunnelJourney(journey, lastStep, measureCamera, onTravel) {
     const firstFlight = Math.max(0, Math.min(scroll, teensTop - headerHeight));
     const travel = (firstFlight + leavingTeens) / stepLength;
     const beforeTeens = scroll < teensTop - headerHeight;
+    // The same scene returns after the teens section, without the scroll hint.
+    if (scrollProgress) {
+      scrollHint.style.visibility = beforeTeens ? '' : 'hidden';
+      if (beforeTeens) scrollProgress.style.strokeDashoffset = 1 - clamp(travel / flightSteps);
+    }
     const visible = adultProgress < 1 && (beforeTeens || leavingTeens > 0);
     if (!visible) arrival.clear();
     const depth = tunnelEndDepth - leavingTeens / stepLength * bayLength / focalLength;
@@ -69,6 +76,8 @@ export function initTunnelJourney(journey, lastStep, measureCamera, onTravel) {
       ScrollTrigger.removeEventListener('refresh', refresh);
       route.kill();
       arrival.clear();
+      scrollHint?.style.removeProperty('visibility');
+      scrollProgress?.style.removeProperty('stroke-dashoffset');
       adults.classList.remove('is-approaching');
       adults.style.removeProperty('--chapter-height');
       journey.classList.remove('in-motion');

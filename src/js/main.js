@@ -50,7 +50,7 @@ function initVisibleVideo(video) {
   document.addEventListener('visibilitychange', sync);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function initPage() {
   const pageScroll = initPageScroll();
   initLeadDialog(pageScroll);
   initPhoneMasks();
@@ -76,7 +76,13 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   if (document.querySelector('.hero')) initAnimations(pageScroll);
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPage, { once: true });
+} else {
+  initPage();
+}
 
 function leadStatus(form) {
   let status = form.querySelector('.emy-lead-status');
@@ -95,21 +101,28 @@ async function submitLead(event) {
   const button = form.querySelector('[type="submit"]');
   if (button.disabled) return;
   const status = leadStatus(form);
+  const data = new FormData(form);
+  // The dialog can be reopened for another card before this request finishes.
+  const isCurrent = () => ['emy_type', 'context', 'audience'].every(
+    (key) => data.get(key) === form.elements.namedItem(key).value,
+  );
   button.disabled = true;
   form.setAttribute('aria-busy', 'true');
   status.textContent = '';
   try {
     const response = await fetch(form.getAttribute('action'), {
       method: 'POST',
-      body: new FormData(form),
+      body: data,
       headers: { Accept: 'application/json' },
     });
     const result = await response.json();
+    if (!isCurrent()) return;
     if (response.ok && result.success) {
       form.reset();
     }
     status.textContent = result.data.message;
   } catch {
+    if (!isCurrent()) return;
     status.textContent = document.querySelector('#lead-dialog')?.dataset.error || 'Отправить заявку не удалось. Попробуйте ещё раз.';
   } finally {
     form.removeAttribute('aria-busy');

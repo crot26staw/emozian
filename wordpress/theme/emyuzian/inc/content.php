@@ -37,6 +37,30 @@ function emy_block( $block ) {
 	return $values;
 }
 
+/** Use the draggable cards as the single source of order. Always render each program once. */
+function emy_teens_program_order( array $cards ) {
+	$programs = array(
+		'#teens-dance'       => 'dance',
+		'#teens-vocal'       => 'vocal',
+		'#teens-instruments' => 'instruments',
+	);
+	$ordered = array_fill( 0, count( $programs ), null );
+	foreach ( array_slice( $cards, 0, count( $programs ) ) as $index => $card ) {
+		$target = $card['target'] ?? '';
+		if ( isset( $programs[ $target ] ) ) {
+			$ordered[ $index ] = $programs[ $target ];
+			unset( $programs[ $target ] );
+		}
+	}
+	// A missing or duplicate link should not shift the other cards' sections.
+	foreach ( $ordered as $index => $program ) {
+		if ( null === $program ) {
+			$ordered[ $index ] = array_shift( $programs );
+		}
+	}
+	return $ordered;
+}
+
 function emy_consent_page_id() {
 	$id = (int) get_option( 'emy_consent_page_id' );
 	return $id && 'publish' === get_post_status( $id ) ? $id : 0;
@@ -153,10 +177,6 @@ function emy_nav_attrs( $target ) {
 }
 
 function emy_booking_attrs( $card, $kind, $audience = '' ) {
-	$url = emy_public_url( emy_block( 'booking' )['booking_url'] );
-	if ( $url ) {
-		return 'href="' . esc_url( $url ) . '" target="_blank" rel="noopener"';
-	}
 	$is_hall = 'hall' === $kind;
 	$attrs = array(
 		'href' => $is_hall ? '#contacts' : '#signup',

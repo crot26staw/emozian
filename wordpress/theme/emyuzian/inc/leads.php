@@ -103,9 +103,18 @@ function emy_receive_lead() {
     if ( ! isset( $titles[ $type ] ) || ! preg_match( '/^\+7 \([0-9]{3}\) [0-9]{3}-[0-9]{2}-[0-9]{2}$/D', $phone ) || emy_lead_value( 'agree' ) !== 'on' ) {
         emy_lead_error( 'Проверьте номер телефона и согласие на обработку данных.', 422 );
     }
-    $lines = array( $titles[ $type ], 'Телефон: ' . $phone );
+    $lines = array( $titles[ $type ] );
     $context = emy_lead_value( 'context' );
-    if ( $type === 'trial' ) {
+    $from_card = 'booking' === $type || ( 'trial' === $type && '' !== $context );
+    if ( $from_card ) {
+        $name = emy_lead_value( 'name' );
+        if ( ! preg_match( '/\p{L}/u', $name ) || mb_strlen( $name ) > 100 ) {
+            emy_lead_error( 'Введите имя длиной до 100 символов.', 422 );
+        }
+        $lines[] = 'Имя: ' . $name;
+    }
+    $lines[] = 'Телефон: ' . $phone;
+    if ( 'trial' === $type && ! $from_card ) {
         $signup = emy_block( 'signup' );
         $direction = emy_lead_value( 'direction' );
         $age = emy_lead_value( 'age' );
@@ -114,19 +123,23 @@ function emy_receive_lead() {
         }
         $lines[] = 'Направление: ' . $direction;
         $lines[] = 'Возраст: ' . $age;
-        if ( $context !== '' ) {
-            $audience = emy_lead_value( 'audience' );
-            $groups = array( 'teens' => array( 'dance', 'vocal', 'instruments' ), 'adults' => array( 'adults' ), 'kids' => array( 'kids' ) );
-            $offers = array();
-            foreach ( $groups[ $audience ] ?? array() as $block ) {
-                $offers = array_merge( $offers, emy_lead_labels( emy_block( $block )['offers'] ) );
+    } elseif ( 'trial' === $type ) {
+        $audience = emy_lead_value( 'audience' );
+        $groups = array( 'teens' => array( 'dance', 'vocal', 'instruments' ), 'adults' => array( 'adults' ), 'kids' => array( 'kids' ) );
+        $offers = array();
+        foreach ( $groups[ $audience ] ?? array() as $block ) {
+            foreach ( emy_block( $block )['offers'] as $offer ) {
+                $offers[ sanitize_text_field( $offer['title'] ) ] = sanitize_text_field( $offer['direction'] ?? '' );
             }
-            if ( ! in_array( $context, $offers, true ) ) {
-                emy_lead_error( 'Программа изменилась. Обновите страницу и выберите её снова.', 422 );
-            }
-            $audiences = array( 'teens' => 'Подросткам', 'adults' => 'Взрослым', 'kids' => 'Детям' );
-            $lines[] = 'Карточка: ' . $audiences[ $audience ] . ' — ' . $context;
         }
+        if ( ! isset( $offers[ $context ] ) ) {
+            emy_lead_error( 'Программа изменилась. Обновите страницу и выберите её снова.', 422 );
+        }
+        if ( '' !== $offers[ $context ] && $offers[ $context ] !== $context ) {
+            $lines[] = 'Направление: ' . $offers[ $context ];
+        }
+        $audiences = array( 'teens' => 'Подросткам', 'adults' => 'Взрослым', 'kids' => 'Детям' );
+        $lines[] = 'Карточка: ' . $audiences[ $audience ] . ' — ' . $context;
     } elseif ( $type === 'booking' ) {
         if ( ! in_array( $context, emy_lead_labels( emy_block( 'rent' )['halls'] ), true ) ) {
             emy_lead_error( 'Выберите зал в разделе аренды.', 422 );

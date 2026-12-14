@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createHeroTunnel } from './hero-tunnel.js';
 import { initTunnelJourney } from './tunnel-journey.js';
 import { photoZoom, tunnelEndDepth, tunnelHorizon, tunnelHalfWidth } from './tunnel-arrival.js';
@@ -28,22 +29,50 @@ function cardPosition(layout, distance, side) {
   };
 }
 
-export function initHeroAnimation(pageScroll) {
+export function initHeroAnimation(pageScroll, reducedMotion) {
   const hero = document.querySelector('.hero');
-  if (!hero) return;
+  if (!hero?.querySelector('.hero__card')) return;
+  if (!reducedMotion) return animateHero(hero, pageScroll);
 
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'hero__motion-toggle';
+  button.textContent = 'Включить анимацию';
+  hero.querySelector('.hero__frame').before(button);
+
+  let stopMotion;
+  button.addEventListener('click', () => {
+    if (stopMotion) {
+      stopMotion();
+      stopMotion = null;
+    } else {
+      stopMotion = animateHero(hero, pageScroll);
+    }
+    button.textContent = stopMotion ? 'Выключить анимацию' : 'Включить анимацию';
+    pageScroll.scrollTo(hero);
+    ScrollTrigger.refresh();
+  });
+  return () => {
+    stopMotion?.();
+    button.remove();
+  };
+}
+
+function animateHero(hero, pageScroll) {
   const scene = hero.querySelector('.hero__scene');
   const journey = hero.closest('.tunnel-journey');
   const frame = hero.querySelector('.hero__frame');
   const stage = hero.querySelector('.hero__stage');
   const background = hero.querySelector('.hero__bg');
   const header = document.querySelector('.header');
-  if (!stage.childElementCount) return;
   const canvas = scene.querySelector('.hero__tunnel');
   const tunnel = createHeroTunnel(canvas, journey);
   const cards = Array.from(stage.children, (element, index) => {
     element.style.zIndex = stage.childElementCount - index;
-    return { element, video: element.querySelector('video'), playing: false };
+    return {
+      element, video: element.querySelector('video'), playing: false,
+      caption: element.querySelector('.hero__card-caption'),
+    };
   });
   const lastStep = cards.length - 1;
   const controls = new AbortController();
@@ -147,6 +176,8 @@ export function initHeroAnimation(pageScroll) {
 
       card.element.style.transform = `translate(-50%, -50%) translate3d(${x * unit}px, ${y * unit}px, ${z * unit}px) rotateY(${angle}deg)`;
       card.element.style.opacity = opacity;
+      // На телефоне подпись уходящей карточки пересекает индикатор прокрутки.
+      if (card.caption) card.caption.style.opacity = layout === mobile ? clamp((distance + 0.4) * 5) : 1;
     });
 
     const originX = look.x * 2.4 + sway * 2;
@@ -283,6 +314,7 @@ export function initHeroAnimation(pageScroll) {
       card.element.removeAttribute('tabindex');
       card.element.style.removeProperty('transform');
       card.element.style.removeProperty('opacity');
+      card.caption?.style.removeProperty('opacity');
       card.element.style.removeProperty('z-index');
     });
     background?.style.removeProperty('transform');

@@ -23,6 +23,7 @@ $reviews = emy_block( 'reviews' );
 				<span class="header__rating-text"><span><?php echo esc_html( $header['rating_label'] ); ?></span><span class="header__rating-count"><?php echo esc_html( emy_rating_count( $reviews['count'] ) ); ?></span></span>
 			</div>
 		</div>
+		<div class="header__socials"><?php emy_social( 'telegram' ); emy_social( 'max' ); ?></div>
 		<button class="header__toggle" type="button" popovertarget="site-navigation" aria-label="Меню" aria-controls="site-navigation"><span></span><span></span></button>
 		<div class="header__menus" id="site-navigation" popover>
 			<?php foreach ( array( 'directions' => 'Направления', 'services' => 'Услуги' ) as $key => $label ) : ?>

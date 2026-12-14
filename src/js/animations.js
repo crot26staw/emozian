@@ -204,7 +204,8 @@ export function initAnimations(pageScroll) {
   initCarousels();
 
   const media = gsap.matchMedia();
-  media.add('(prefers-reduced-motion: no-preference)', () => initHeroAnimation(pageScroll));
+  media.add({ all: 'all', reduced: '(prefers-reduced-motion: reduce)' }, ({ conditions }) =>
+    initHeroAnimation(pageScroll, conditions.reduced));
   media.add('(prefers-reduced-motion: no-preference)', initChapterSmoke);
   media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
     const removeOfferListeners = initProgramOffers();
