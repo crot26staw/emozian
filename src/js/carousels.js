@@ -167,7 +167,7 @@ function initCarousel(carousel) {
     if (dragging) {
       const origin = Math.round(start);
       let target = Math.round(start - dx / stride);
-      if (target === origin && Math.abs(dx) >= 32) target = origin - Math.sign(dx);
+      if (target === origin && Math.abs(dx) >= 16) target = origin - Math.sign(dx);
       goTo(target);
     } else if (slide && Math.hypot(dx, dy) < 10) {
       const order = slides.indexOf(slide) - front;

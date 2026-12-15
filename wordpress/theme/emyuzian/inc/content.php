@@ -66,6 +66,11 @@ function emy_consent_page_id() {
 	return $id && 'publish' === get_post_status( $id ) ? $id : 0;
 }
 
+function emy_offer_page_id() {
+	$id = (int) get_option( 'emy_offer_page_id' );
+	return $id && 'publish' === get_post_status( $id ) ? $id : 0;
+}
+
 function emy_image_descriptions() {
 	static $descriptions;
 	if ( null === $descriptions ) {

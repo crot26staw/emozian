@@ -1,6 +1,7 @@
 <?php
 $header = emy_block( 'header' );
 $reviews = emy_block( 'reviews' );
+$is_document = is_privacy_policy() || ( is_page() && get_queried_object_id() === emy_offer_page_id() );
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
@@ -12,7 +13,7 @@ $reviews = emy_block( 'reviews' );
 	<?php endif; ?>
 	<?php wp_head(); ?>
 </head>
-<body <?php body_class(); ?>>
+<body <?php body_class( $is_document ? 'emy-document' : '' ); ?>>
 <?php wp_body_open(); ?>
 <header class="header">
 	<div class="header__inner">

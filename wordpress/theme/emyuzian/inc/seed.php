@@ -97,6 +97,23 @@ function emy_seed_privacy_policy() {
 	update_option( 'wp_page_for_privacy_policy', $id );
 }
 
+function emy_seed_offer() {
+	if ( get_option( 'emy_offer_page_id' ) ) {
+		return;
+	}
+	$slug = 'public-offer';
+	$page = get_page_by_path( $slug, OBJECT, 'page' );
+	if ( $page ) {
+		$id = $page->ID;
+	} else {
+		$pdf = emy_seed_attachment( 'offer-2027.pdf', 0 );
+		$id = emy_insert_document( $slug, 'Договор оферты', array(
+			'./offer-2027.pdf' => esc_url( wp_get_attachment_url( $pdf ) ),
+		) );
+	}
+	update_option( 'emy_offer_page_id', $id );
+}
+
 function emy_seed_seo( $page_id ) {
 	$defaults = emy_seo_defaults();
 	$icon = (int) get_option( 'site_icon' );
@@ -174,6 +191,7 @@ WP_CLI::add_command( 'emyuzian seed', function () {
 		}
 		emy_seed_consent( $page_id );
 		emy_seed_privacy_policy();
+		emy_seed_offer();
 		if ( defined( 'WPSEO_VERSION' ) && ! get_post_meta( $page_id, '_emy_seeded_seo', true ) ) {
 			emy_seed_seo( $page_id );
 			update_post_meta( $page_id, '_emy_seeded_seo', 1 );
