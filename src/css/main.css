@@ -807,6 +807,10 @@ a.hero__card.is-front {
   text-transform: uppercase;
 }
 
+.price__from {
+  margin-inline-end: 4px;
+}
+
 /* Карточки направлений с ценой и кнопкой */
 .offers {
   display: grid;

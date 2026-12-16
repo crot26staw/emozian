@@ -12,7 +12,10 @@ $light = in_array( $block, array( 'kids', 'adults' ), true );
 				</div>
 				<?php if ( $light ) : ?><div class="offer__prices"><?php endif; ?>
 				<?php foreach ( $offer['prices'] as $price ) : ?>
-					<div class="price"><span class="price__label"><?php echo esc_html( $price['label'] ); ?></span><span class="price__value"><?php echo esc_html( $price['amount'] ); ?></span></div>
+					<div class="price">
+						<span class="price__label"><?php echo esc_html( $price['label'] ); ?></span>
+						<span class="price__value"><?php echo preg_replace( '/^(от)\h+(?=\d)/iu', '<span class="price__from">$1</span>&nbsp;', esc_html( $price['amount'] ) ); ?></span>
+					</div>
 				<?php endforeach; ?>
 				<?php if ( $light ) : ?></div><?php endif; ?>
 			</div>
